@@ -1,0 +1,207 @@
+{
+  "generatedAt": "2026-11-29T12:00:00.000Z",
+  "system": "ITech",
+  "storefront": {
+    "inputs": [
+      {
+        "context": "storefront_main",
+        "id": "search-input",
+        "tag": "input",
+        "type": "text",
+        "selector": "#search-input",
+        "name": "",
+        "placeholder": "Search laptops, chargers, sleeves, cooling stands, docks...",
+        "required": false,
+        "disabled": false
+      },
+      {
+        "context": "storefront_checkout_modal",
+        "id": "cust-name",
+        "tag": "input",
+        "type": "text",
+        "selector": "#cust-name",
+        "name": "",
+        "placeholder": "Full Name",
+        "required": true,
+        "disabled": false
+      },
+      {
+        "context": "storefront_checkout_modal",
+        "id": "cust-address",
+        "tag": "textarea",
+        "type": "textarea",
+        "selector": "#cust-address",
+        "name": "",
+        "placeholder": "Detailed Address (City, Neighborhood, Street, House)",
+        "required": true,
+        "disabled": false
+      }
+    ],
+    "buttons": [
+      {
+        "context": "storefront_main",
+        "id": "theme-toggle-btn",
+        "text": "",
+        "selector": "#theme-toggle-btn"
+      },
+      {
+        "context": "storefront_main",
+        "id": "lang-toggle-btn",
+        "text": "",
+        "selector": "#lang-toggle-btn"
+      },
+      {
+        "context": "storefront_checkout_modal",
+        "id": "submit-order-btn",
+        "text": "Submit Order",
+        "selector": "#submit-order-btn"
+      }
+    ],
+    "outputs": [
+      {
+        "context": "storefront_main",
+        "id": "cart-counter",
+        "selector": ".cart-counter",
+        "tag": "span"
+      }
+    ]
+  },
+  "dashboard": {
+    "inputs": [
+      {
+        "context": "dashboard_login",
+        "id": "login-password-input",
+        "tag": "input",
+        "type": "password",
+        "selector": "#login-password-input",
+        "name": "",
+        "placeholder": "Password",
+        "required": true,
+        "disabled": false
+      },
+      {
+        "context": "dashboard_tab_products",
+        "id": "filter-supplier-select",
+        "tag": "select",
+        "type": "select-one",
+        "selector": "#filter-supplier-select",
+        "name": "",
+        "placeholder": "",
+        "required": false,
+        "disabled": false
+      },
+      {
+        "context": "dashboard_tab_products",
+        "id": "filter-category-select",
+        "tag": "select",
+        "type": "select-one",
+        "selector": "#filter-category-select",
+        "name": "",
+        "placeholder": "",
+        "required": false,
+        "disabled": false
+      },
+      {
+        "context": "dashboard_modal_add_laptop",
+        "id": "edit-title",
+        "tag": "input",
+        "type": "text",
+        "selector": "#edit-title",
+        "name": "",
+        "placeholder": "",
+        "required": true,
+        "disabled": false
+      },
+      {
+        "context": "dashboard_modal_add_laptop",
+        "id": "edit-price",
+        "tag": "input",
+        "type": "number",
+        "selector": "#edit-price",
+        "name": "",
+        "placeholder": "",
+        "required": true,
+        "disabled": false
+      },
+      {
+        "context": "dashboard_modal_add_laptop",
+        "id": "edit-cost-price",
+        "tag": "input",
+        "type": "number",
+        "selector": "#edit-cost-price",
+        "name": "",
+        "placeholder": "",
+        "required": false,
+        "disabled": false
+      },
+      {
+        "context": "dashboard_tab_suppliers",
+        "id": "sup-name",
+        "tag": "input",
+        "type": "text",
+        "selector": "#sup-name",
+        "name": "",
+        "placeholder": "",
+        "required": true,
+        "disabled": false
+      },
+      {
+        "context": "dashboard_tab_analytics",
+        "id": "analytics-range",
+        "tag": "select",
+        "type": "select-one",
+        "selector": "#analytics-range",
+        "name": "",
+        "placeholder": "",
+        "required": false,
+        "disabled": false
+      }
+    ],
+    "buttons": [
+      {
+        "context": "dashboard_login",
+        "id": "login-btn-el",
+        "text": "Login",
+        "selector": "#login-btn-el"
+      },
+      {
+        "context": "dashboard_tab_analytics",
+        "id": "chart-type-line",
+        "text": "Line",
+        "selector": "#chart-type-line"
+      },
+      {
+        "context": "dashboard_tab_analytics",
+        "id": "chart-type-bar",
+        "text": "Bar",
+        "selector": "#chart-type-bar"
+      }
+    ],
+    "outputs": [
+      {
+        "context": "dashboard_tab_products",
+        "id": "products-table-body",
+        "selector": "#products-table-body",
+        "tag": "tbody"
+      },
+      {
+        "context": "dashboard_tab_orders",
+        "id": "orders-table-body",
+        "selector": "#orders-table-body",
+        "tag": "tbody"
+      },
+      {
+        "context": "dashboard_tab_suppliers",
+        "id": "suppliers-table-body",
+        "selector": "#suppliers-table-body",
+        "tag": "tbody"
+      },
+      {
+        "context": "dashboard_tab_analytics",
+        "id": "sales-chart",
+        "selector": "#sales-chart",
+        "tag": "canvas"
+      }
+    ]
+  }
+}

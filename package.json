@@ -7,7 +7,9 @@
     "test:dead": "knip",
     "test:changed": "jest --onlyChanged",
     "test:server": "cypress open",
-    "test:server:cli": "cypress run"
+    "test:server:cli": "cypress run",
+    "test:discover": "cypress run --spec cypress/e2e/auto_discover.cy.js",
+    "test:auto": "cypress run --spec cypress/e2e/auto_test.cy.js"
   },
   "devDependencies": {
     "cypress": "^16.2.1",
