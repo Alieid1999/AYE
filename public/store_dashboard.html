@@ -201,16 +201,12 @@
             display: block;
         }
 
-        /* Direct display */
-            to { opacity: 1; transform: translateY(0); }
-        }
-
         /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
         }
 
         .stat-card {
@@ -582,19 +578,22 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
+            background-color: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(2px);
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 1000;
+            z-index: 1500;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.3s ease;
+            pointer-events: none;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
         }
 
         .modal-overlay.active {
             opacity: 1;
             visibility: visible;
+            pointer-events: auto;
         }
 
         .modal-content {
@@ -643,6 +642,7 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.15);
             transition: bottom 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
             z-index: 2000;
+            pointer-events: none;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -911,10 +911,6 @@
         }
         .logout-btn:hover { background: rgba(239,68,68,0.2); }
 
-        /* Direct display */
-            to { opacity:1; transform: translateY(0); }
-        }
-
         /* Import Confirm Modal */
         #import-confirm-modal .modal-content {
             max-width: 500px;
@@ -1119,10 +1115,13 @@
         }
         .web-pill.cash { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
         .web-pill.installment { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .web-pill.unpriced { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+        .web-pill.request { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
         .web-pill.in_dev { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
         .web-pill.active_site { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
         .web-pill.completed { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
         .web-pill.suspended { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .web-pill.archived { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
         .maintenance-badge {
             display: inline-flex;
             align-items: center;
@@ -1134,11 +1133,75 @@
             background: #f8fafc;
             border: 1px solid var(--border-color);
             color: var(--text-dark);
+            white-space: nowrap;
         }
         .maintenance-badge.active {
             background: #ecfdf5;
             color: #047857;
             border-color: #a7f3d0;
+        }
+        #tab-websites th,
+        #tab-websites td {
+            padding: 12px 10px;
+        }
+        #tab-websites .action-btn {
+            padding: 6px 7px;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        .web-search-wrap {
+            flex: 1;
+            min-width: 220px;
+            position: relative;
+        }
+        .web-search-wrap i {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            inset-inline-start: 13px;
+            color: var(--text-light);
+            pointer-events: none;
+        }
+        .web-search-wrap input {
+            width: 100%;
+            padding-top: 9px;
+            padding-bottom: 9px;
+            padding-inline-end: 14px;
+            padding-inline-start: 42px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+        .web-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .web-payment-history-list {
+            max-height: 210px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .web-payment-history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.84rem;
+        }
+        @media (max-width: 640px) {
+            .web-form-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
     </style>
@@ -1161,7 +1224,7 @@
         <ul class="sidebar-menu" id="sidebar-menu">
             <li data-tab="dashboard" class="active"><i class="fa-solid fa-chart-pie"></i> <span data-i18n="navDashboard">Dashboard</span></li>
             <li data-tab="products"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="navProducts">Products</span></li>
-            
+            <li data-tab="websites"><i class="fa-solid fa-laptop-code"></i> <span data-i18n="navWebsites">Websites &amp; Installments</span></li>
             <li data-tab="scanner"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="navScanner">AI Product Scanner</span></li>
             <li data-tab="orders"><i class="fa-solid fa-receipt"></i> <span data-i18n="navOrders">Orders</span></li>
             <li data-tab="analytics"><i class="fa-solid fa-chart-line"></i> <span data-i18n="navAnalytics">Analytics</span></li>
@@ -1359,7 +1422,146 @@
                 </div>
             </section>
 
-            
+            <!-- 2B. WEBSITES ARCHIVE & INSTALLMENTS TAB -->
+            <section id="tab-websites" class="tab-content">
+                <!-- Top Summary Cards -->
+                <div class="stats-grid" style="margin-bottom: 25px;">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-globe"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="statWebTotal">Total Websites</span>
+                            <span class="stat-value" id="stat-web-total">0</span>
+                            <span id="stat-web-requests-sub" style="font-size:0.75rem; color:#7c3aed; font-weight:600; display:none;"></span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-file-signature"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="statWebTotalValue">Total Contracts Value</span>
+                            <span class="stat-value" id="stat-web-value">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="statWebPaid">Collected (Paid)</span>
+                            <span class="stat-value" id="stat-web-paid" style="color:var(--success-color);">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon yellow">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="statWebRemaining">Remaining Installments</span>
+                            <span class="stat-value" id="stat-web-remaining" style="color:#d97706;">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue" style="background:#ecfeff; color:#0891b2;">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="statWebMaintenance">Monthly Maintenance</span>
+                            <span class="stat-value" id="stat-web-maintenance" style="color:#0891b2; white-space:nowrap;">$0.00/mo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="websites-cloud-sync-banner" style="display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; padding:12px 16px; border-radius:10px; margin-bottom:18px; font-size:0.86rem;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.1rem; color:#d97706;"></i>
+                        <span id="websites-cloud-sync-text" data-i18n="webCloudSyncBanner">Local storage mode active for Websites until the updated firestore.rules is published in Firebase Console.</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:20px; border-bottom:1px solid var(--border-color); padding-bottom:15px;">
+                        <div>
+                            <h2 class="card-title" style="border:none; padding:0; margin:0; display:flex; justify-content:flex-start; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-laptop-code" style="color:var(--primary-color);"></i>
+                                <span data-i18n="websitesArchiveTitle">Websites &amp; Installments Archive</span>
+                            </h2>
+                            <p style="margin-top:6px; font-size:0.9rem; color:var(--text-light);" data-i18n="websitesArchiveSub">
+                                Manage client websites, quick requests, cash &amp; installment payments, monthly maintenance subscriptions, and payment history.
+                            </p>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                            <button type="button" id="btn-open-web-pricing" class="btn-secondary" onclick="openWebsitePricingModal()" style="margin:0; display:inline-flex; align-items:center; gap:7px; padding:10px 15px;">
+                                <i class="fa-solid fa-sliders"></i> <span data-i18n="btnWebPricingSettings">Pricing Settings</span>
+                            </button>
+                            <button type="button" id="btn-open-quick-web-req" class="btn-submit" onclick="openQuickWebsiteRequestModal()" style="margin:0; width:auto; background:#7c3aed; display:inline-flex; align-items:center; gap:7px; padding:10px 16px;">
+                                <i class="fa-solid fa-bolt"></i> <span data-i18n="btnQuickWebRequest">Quick Request</span>
+                            </button>
+                            <button type="button" id="btn-open-add-website" class="btn-submit" onclick="openAddWebsiteModal()" style="margin:0; width:auto; display:inline-flex; align-items:center; gap:7px; padding:10px 16px;">
+                                <i class="fa-solid fa-plus"></i> <span data-i18n="btnAddWebsite">Add New Website</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search & Filter Bar -->
+                    <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center; background:#f8fafc; padding:12px 14px; border-radius:10px; border:1px solid var(--border-color);">
+                        <div class="web-search-wrap" style="min-width:210px;">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="website-search-input" autocomplete="off">
+                        </div>
+                        <select id="website-payment-filter" style="padding:9px 10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.85rem; background:#fff; cursor:pointer; font-weight:500;">
+                            <option value="" data-i18n="allPaymentTypes">All Payment Types</option>
+                            <option value="unpriced" data-i18n="optPaymentUnpriced">Pending Quote</option>
+                            <option value="cash" data-i18n="optPaymentCash">Cash Only</option>
+                            <option value="installment" data-i18n="optPaymentInstallment">Installment Plans</option>
+                        </select>
+                        <select id="website-debt-filter" style="padding:9px 10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.85rem; background:#fff; cursor:pointer; font-weight:500;">
+                            <option value="" data-i18n="allDebtStatus">All Payment Statuses</option>
+                            <option value="paid" data-i18n="optFullyPaid">Fully Paid</option>
+                            <option value="debt" data-i18n="optHasRemaining">Has Remaining Debt</option>
+                        </select>
+                        <select id="website-status-filter" style="padding:9px 10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.85rem; background:#fff; cursor:pointer; font-weight:500;">
+                            <option value="" data-i18n="allSiteStatuses">All Site Statuses</option>
+                            <option value="request" data-i18n="optStatusRequest">New Request</option>
+                            <option value="in_dev" data-i18n="optStatusInDev">In Development</option>
+                            <option value="active" data-i18n="optStatusActive">Active &amp; Live</option>
+                            <option value="completed" data-i18n="optStatusCompleted">Completed</option>
+                            <option value="suspended" data-i18n="optStatusSuspended">Suspended</option>
+                        </select>
+                        <select id="website-archive-filter" style="padding:9px 10px; border:1px solid var(--border-color); border-radius:8px; font-size:0.85rem; background:#fff; cursor:pointer; font-weight:500;">
+                            <option value="active" data-i18n="optArchiveActive">Active Projects</option>
+                            <option value="archived" data-i18n="optArchiveOnly">Archived Only</option>
+                            <option value="all" data-i18n="optArchiveAll">All (Active &amp; Archived)</option>
+                        </select>
+                    </div>
+
+                    <!-- Websites Table -->
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="thClient">Client / Contact</th>
+                                    <th data-i18n="thWebsite">Website / Domain</th>
+                                    <th data-i18n="thPaymentType">Payment Plan</th>
+                                    <th data-i18n="thInstallmentProgress">Installment &amp; Paid Progress</th>
+                                    <th data-i18n="thMaintenance">Monthly Maintenance</th>
+                                    <th data-i18n="thSiteStatus">Status</th>
+                                    <th data-i18n="thActions">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="websites-table-body">
+                                <tr><td colspan="7" style="text-align:center; padding:30px;">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
 
                         <!-- 2C. AI PRODUCT SCANNER TAB -->
             <section id="tab-scanner" class="tab-content">
@@ -2322,7 +2524,393 @@
         </div>
     </div>
 
+    <!-- Quick Website Request Modal (Simple Request Form Without Fixed Prices) -->
+    <div class="modal-overlay" id="website-quick-request-modal">
+        <div class="modal-content" style="max-width: 560px;">
+            <span class="close-modal" onclick="closeQuickWebsiteRequestModal()"><i class="fa-solid fa-xmark"></i></span>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+                <div style="width:40px; height:40px; border-radius:8px; background:rgba(124,58,237,0.12); color:#7c3aed; display:flex; align-items:center; justify-content:center; font-size:1.2rem;">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <h2 class="card-title" style="border:none; padding:0; margin:0;" data-i18n="quickReqModalTitle">Quick Website Request</h2>
+                    <p style="font-size:0.82rem; color:var(--text-light); margin-top:2px;" data-i18n="quickReqModalSub">Log a new client website request without a fixed price; set pricing anytime later.</p>
+                </div>
+            </div>
 
+            <form id="website-quick-request-form" onsubmit="saveQuickWebsiteRequest(event)">
+                <div class="web-form-grid">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="qweb-client-name" style="font-weight:600;" data-i18n="labelClientName">Client Name</label>
+                        <input type="text" id="qweb-client-name" required autocomplete="off">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="qweb-client-phone" style="font-weight:600;" data-i18n="labelClientPhone">Phone / WhatsApp</label>
+                        <input type="tel" id="qweb-client-phone" required autocomplete="off">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="qweb-type" style="font-weight:600;" data-i18n="labelWebsiteType">Website Type</label>
+                        <select id="qweb-type">
+                            <option value="ecommerce" data-i18n="webTypeEcommerce">E-Commerce Store</option>
+                            <option value="corporate" data-i18n="webTypeCorporate">Corporate / Business</option>
+                            <option value="portfolio" data-i18n="webTypePortfolio">Portfolio / Personal</option>
+                            <option value="custom_app" data-i18n="webTypeCustomApp">Custom Web System</option>
+                            <option value="landing" data-i18n="webTypeLanding">Landing Page</option>
+                            <option value="other" data-i18n="webTypeOther">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="qweb-name" style="font-weight:600;" data-i18n="labelWebsiteNameOptional">Website / Project Name (Optional)</label>
+                        <input type="text" id="qweb-name" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:14px; margin-bottom:0;">
+                    <label for="qweb-details" style="font-weight:600;" data-i18n="labelRequestDetails">Website Details &amp; Requirements</label>
+                    <textarea id="qweb-details" rows="3" required></textarea>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid var(--border-color); padding-top:15px;">
+                    <button type="button" class="btn-secondary" onclick="closeQuickWebsiteRequestModal()" style="margin:0;" data-i18n="btnCancel">Cancel</button>
+                    <button type="submit" class="btn-submit" id="btn-save-quick-request" style="margin:0; background:#7c3aed;">
+                        <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btnSaveQuickRequest">Save Request</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Website Project Modal (Add / Edit) -->
+    <div class="modal-overlay" id="website-modal">
+        <div class="modal-content" style="max-width: 740px;">
+            <span class="close-modal" onclick="closeWebsiteModal()"><i class="fa-solid fa-xmark"></i></span>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+                <div style="width:40px; height:40px; border-radius:8px; background:rgba(59,130,246,0.1); color:var(--primary-color); display:flex; align-items:center; justify-content:center; font-size:1.2rem;">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <div>
+                    <h2 class="card-title" style="border:none; padding:0; margin:0;" id="website-modal-title" data-i18n="addWebsiteTitle">Add New Website Project</h2>
+                    <p style="font-size:0.82rem; color:var(--text-light); margin-top:2px;" data-i18n="addWebsiteSub">Track website details, installment plan, payments &amp; monthly maintenance.</p>
+                </div>
+            </div>
+
+            <form id="website-form" onsubmit="saveWebsiteProject(event)">
+                <input type="hidden" id="web-edit-id">
+
+                <div class="web-form-grid">
+                    <!-- Client Name -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-client-name" style="font-weight:600;" data-i18n="labelClientName">Client Name</label>
+                        <input type="text" id="web-client-name" required autocomplete="off">
+                    </div>
+
+                    <!-- Client Phone -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-client-phone" style="font-weight:600;" data-i18n="labelClientPhone">Phone / WhatsApp</label>
+                        <input type="tel" id="web-client-phone" required autocomplete="off">
+                    </div>
+
+                    <!-- Website Name -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-name" style="font-weight:600;" data-i18n="labelWebsiteName">Website Name</label>
+                        <input type="text" id="web-name" required autocomplete="off">
+                    </div>
+
+                    <!-- Domain URL -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-domain" style="font-weight:600;" data-i18n="labelDomainUrl">Domain / URL</label>
+                        <input type="text" id="web-domain" autocomplete="off">
+                    </div>
+
+                    <!-- Website Type -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-type" style="font-weight:600;" data-i18n="labelWebsiteType">Website Type</label>
+                        <div style="display:flex; gap:6px;">
+                            <select id="web-type" onchange="handleWebsiteTypeChange()" style="flex:1;">
+                                <option value="ecommerce" data-i18n="webTypeEcommerce">E-Commerce Store</option>
+                                <option value="corporate" data-i18n="webTypeCorporate">Corporate / Business</option>
+                                <option value="portfolio" data-i18n="webTypePortfolio">Portfolio / Personal</option>
+                                <option value="custom_app" data-i18n="webTypeCustomApp">Custom Web System</option>
+                                <option value="landing" data-i18n="webTypeLanding">Landing Page</option>
+                                <option value="other" data-i18n="webTypeOther">Other</option>
+                            </select>
+                            <button type="button" id="btn-apply-default-web-price" onclick="applyDefaultPriceForSelectedType()" class="btn-secondary" style="margin:0; padding:0 10px; font-size:0.8rem; white-space:nowrap;" title="Apply saved default price">
+                                <i class="fa-solid fa-tag"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pricing Currency -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-currency" style="font-weight:600;" data-i18n="labelCurrency">Pricing Currency</label>
+                        <select id="web-currency" onchange="calculateWebsiteInstallmentPreview()">
+                            <option value="USD">USD ($)</option>
+                            <option value="LBP">LBP (ل.ل)</option>
+                        </select>
+                    </div>
+
+                    <!-- Payment Plan Type -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-payment-type" style="font-weight:600;" data-i18n="labelPaymentType">Payment Plan</label>
+                        <select id="web-payment-type" onchange="toggleInstallmentFields()">
+                            <option value="unpriced" data-i18n="optPaymentUnpriced">Pending Quote</option>
+                            <option value="cash" data-i18n="optPaymentCash">Cash Only</option>
+                            <option value="installment" data-i18n="optPaymentInstallment">Installment Plans</option>
+                        </select>
+                    </div>
+
+                    <!-- Total Amount -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-total-amount" style="font-weight:600;" data-i18n="labelTotalAmount">Total Amount</label>
+                        <input type="number" id="web-total-amount" min="0" step="0.01" value="0" oninput="calculateWebsiteInstallmentPreview()">
+                    </div>
+                </div>
+
+                <!-- Payment & Installment Details Block -->
+                <div id="web-pricing-summary-box" style="background:#f8fafc; padding:15px; border-radius:10px; border:1px solid var(--border-color); margin-top:14px;">
+                    <h4 style="font-size:0.9rem; font-weight:700; color:var(--primary-color); margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                        <span style="display:flex; align-items:center; gap:6px;"><i class="fa-solid fa-calculator"></i> <span data-i18n="installmentSettingsTitle">Payment &amp; Installment Settings</span></span>
+                        <button type="button" id="btn-apply-cash-discount" onclick="applyCashDiscountToTotal()" style="display:none; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:6px; padding:4px 10px; font-size:0.78rem; font-weight:700; cursor:pointer;"></button>
+                    </h4>
+                    <div class="web-form-grid">
+                        <div class="form-group" style="margin-bottom:0;" id="web-paid-group">
+                            <label for="web-paid-amount" style="font-size:0.85rem; font-weight:600;" data-i18n="labelPaidSoFar">Amount Paid so far</label>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <input type="number" id="web-paid-amount" min="0" step="0.01" value="0" oninput="calculateWebsiteInstallmentPreview()" style="flex:1;">
+                                <button type="button" onclick="markWebsitePaidInFullInForm()" class="btn-secondary" style="margin:0; padding:8px 10px; font-size:0.78rem; white-space:nowrap;" data-i18n="btnMarkPaidFull">Full</button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;" id="web-months-group">
+                            <label for="web-months" style="font-size:0.85rem; font-weight:600;" data-i18n="labelInstallmentMonths">Installment Months</label>
+                            <input type="number" id="web-months" min="1" max="60" value="6" oninput="calculateWebsiteInstallmentPreview()">
+                        </div>
+                    </div>
+
+                    <!-- Live Calculation Summary Card -->
+                    <div class="web-form-grid" style="gap:10px; margin-top:12px; background:#fff; padding:10px 14px; border-radius:8px; border:1px solid #e2e8f0; font-size:0.85rem;">
+                        <div>
+                            <span style="color:var(--text-light);" data-i18n="labelRemainingAmount">Remaining to Pay:</span>
+                            <strong id="web-calc-remaining" style="display:block; color:#dc2626; font-size:1rem; margin-top:2px;">$0.00</strong>
+                        </div>
+                        <div id="web-calc-monthly-wrap">
+                            <span style="color:var(--text-light);" data-i18n="labelMonthlyRate">Estimated Monthly Installment:</span>
+                            <strong id="web-calc-monthly" style="display:block; color:var(--primary-color); font-size:1rem; margin-top:2px;">$0.00 / mo</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Maintenance & Status Grid -->
+                <div class="web-form-grid" style="margin-top:14px;">
+                    <!-- Monthly Maintenance Fee -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-maintenance-fee" style="font-weight:600;" data-i18n="labelMaintenanceFee">Monthly Maintenance Fee</label>
+                        <input type="number" id="web-maintenance-fee" min="0" step="0.01" value="0">
+                    </div>
+
+                    <!-- Maintenance Status -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-maintenance-status" style="font-weight:600;" data-i18n="labelMaintenanceStatus">Maintenance Status</label>
+                        <select id="web-maintenance-status">
+                            <option value="active" data-i18n="maintActive">Active Subscription</option>
+                            <option value="free_period" data-i18n="maintFree">Free Warranty Period</option>
+                            <option value="pending" data-i18n="maintPending">Pending Payment</option>
+                            <option value="stopped" data-i18n="maintStopped">Stopped / None</option>
+                        </select>
+                    </div>
+
+                    <!-- Project Site Status -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-status" style="font-weight:600;" data-i18n="labelSiteStatus">Project Status</label>
+                        <select id="web-status">
+                            <option value="request" data-i18n="optStatusRequest">New Request</option>
+                            <option value="in_dev" data-i18n="optStatusInDev">In Development</option>
+                            <option value="active" data-i18n="optStatusActive">Active &amp; Live</option>
+                            <option value="completed" data-i18n="optStatusCompleted">Completed</option>
+                            <option value="suspended" data-i18n="optStatusSuspended">Suspended</option>
+                        </select>
+                    </div>
+
+                    <!-- Expected Delivery Date -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="web-delivery-date" style="font-weight:600;" data-i18n="labelDeliveryDate">Delivery / Due Date</label>
+                        <input type="date" id="web-delivery-date">
+                    </div>
+                </div>
+
+                <!-- Notes / Scope -->
+                <div class="form-group" style="margin-top:14px; margin-bottom:0;">
+                    <label for="web-notes" style="font-weight:600;" data-i18n="labelNotes">Notes &amp; Specifications</label>
+                    <textarea id="web-notes" rows="2"></textarea>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid var(--border-color); padding-top:15px;">
+                    <button type="button" class="btn-secondary" onclick="closeWebsiteModal()" style="margin:0;" data-i18n="btnCancel">Cancel</button>
+                    <button type="submit" class="btn-submit" id="btn-save-website" style="margin:0;">
+                        <i class="fa-solid fa-floppy-disk"></i> <span id="btn-save-website-text" data-i18n="btnSaveWebsite">Save Website Project</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Website Payment Modal (Record Installment / Maintenance Payment & History) -->
+    <div class="modal-overlay" id="website-payment-modal">
+        <div class="modal-content" style="max-width: 580px;">
+            <span class="close-modal" onclick="closeWebsitePaymentModal()"><i class="fa-solid fa-xmark"></i></span>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+                <div style="width:40px; height:40px; border-radius:8px; background:rgba(16,185,129,0.1); color:var(--success-color); display:flex; align-items:center; justify-content:center; font-size:1.2rem;">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                </div>
+                <div>
+                    <h2 class="card-title" style="border:none; padding:0; margin:0;" data-i18n="recordPaymentTitle">Record Payment</h2>
+                    <p style="font-size:0.82rem; color:var(--text-light); margin-top:2px;" data-i18n="recordPaymentSub">Log client payment and view payment history</p>
+                </div>
+            </div>
+
+            <!-- Client & Balance Overview Box -->
+            <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border-color); margin-bottom:15px; font-size:0.88rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                    <span style="color:var(--text-light);" data-i18n="labelClientName">Client:</span>
+                    <strong id="pay-modal-client-name">-</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                    <span style="color:var(--text-light);" data-i18n="labelWebsiteName">Website:</span>
+                    <strong id="pay-modal-web-name">-</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                    <span style="color:var(--text-light);" data-i18n="labelTotalAmount">Total Value:</span>
+                    <span id="pay-modal-total" style="font-weight:700;">$0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                    <span style="color:var(--text-light);" data-i18n="labelPaidSoFar">Paid So Far:</span>
+                    <span id="pay-modal-paid" style="color:var(--success-color); font-weight:700;">$0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; border-top:1px dashed var(--border-color); padding-top:6px;">
+                    <span style="font-weight:700; color:var(--text-dark);" data-i18n="labelRemainingAmount">Remaining:</span>
+                    <strong id="pay-modal-remaining" style="color:#dc2626; font-size:1rem;">$0.00</strong>
+                </div>
+            </div>
+
+            <form id="website-payment-form" onsubmit="saveRecordPayment(event)">
+                <input type="hidden" id="pay-target-website-id">
+
+                <div class="web-form-grid">
+                    <!-- Payment Category -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="pay-type" style="font-weight:600;" data-i18n="labelPaymentCategory">Payment Category</label>
+                        <select id="pay-type" onchange="updateSuggestedPaymentAmount()">
+                            <option value="installment" data-i18n="payTypeInstallment">Installment Payment</option>
+                            <option value="cash" data-i18n="payTypeCash">Cash Payment</option>
+                            <option value="downpayment" data-i18n="payTypeDownpayment">Down Payment</option>
+                            <option value="maintenance" data-i18n="payTypeMaintenance">Monthly Maintenance</option>
+                            <option value="other" data-i18n="payTypeOther">Other / Custom Service</option>
+                        </select>
+                    </div>
+
+                    <!-- Payment Amount -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="pay-amount" style="font-weight:600;" data-i18n="labelPaymentAmount">Payment Amount</label>
+                        <input type="number" id="pay-amount" required min="0.01" step="0.01">
+                    </div>
+
+                    <!-- Payment Date -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="pay-date" style="font-weight:600;" data-i18n="labelPaymentDate">Payment Date</label>
+                        <input type="date" id="pay-date" required>
+                    </div>
+
+                    <!-- Note / Receipt -->
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="pay-note" style="font-weight:600;" data-i18n="labelPaymentNote">Receipt # / Note</label>
+                        <input type="text" id="pay-note" autocomplete="off">
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                    <button type="button" class="btn-secondary" onclick="closeWebsitePaymentModal()" style="margin:0;" data-i18n="btnCancel">Cancel</button>
+                    <button type="submit" id="btn-confirm-website-payment" class="btn-submit" style="margin:0; background-color:var(--success-color);">
+                        <i class="fa-solid fa-check"></i> <span data-i18n="btnConfirmPayment">Confirm &amp; Record Payment</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Payment History Section -->
+            <div style="margin-top:20px; border-top:1px solid var(--border-color); padding-top:14px;">
+                <h4 style="font-size:0.9rem; font-weight:700; color:var(--text-dark); display:flex; align-items:center; gap:6px; margin:0;">
+                    <i class="fa-solid fa-clock-rotate-left" style="color:var(--primary-color);"></i>
+                    <span data-i18n="paymentHistoryTitle">Payment History</span>
+                </h4>
+                <div id="pay-modal-history-list" class="web-payment-history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Website Default Pricing Settings Modal -->
+    <div class="modal-overlay" id="website-pricing-modal">
+        <div class="modal-content" style="max-width: 620px;">
+            <span class="close-modal" onclick="closeWebsitePricingModal()"><i class="fa-solid fa-xmark"></i></span>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+                <div style="width:40px; height:40px; border-radius:8px; background:rgba(37,99,235,0.1); color:var(--primary-color); display:flex; align-items:center; justify-content:center; font-size:1.2rem;">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                    <h2 class="card-title" style="border:none; padding:0; margin:0;" data-i18n="webPricingModalTitle">Website Pricing &amp; Plan Defaults</h2>
+                    <p style="font-size:0.82rem; color:var(--text-light); margin-top:2px;" data-i18n="webPricingModalSub">Customize default prices (USD) for each website type, cash discount, installments, and monthly maintenance. Set 0 to leave unpriced by default.</p>
+                </div>
+            </div>
+
+            <form id="website-pricing-form" onsubmit="saveWebsitePricingSettings(event)">
+                <div class="web-form-grid">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="wprice-ecommerce" style="font-weight:600;" data-i18n="webTypeEcommerce">E-Commerce Store</label>
+                        <input type="number" id="wprice-ecommerce" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="wprice-corporate" style="font-weight:600;" data-i18n="webTypeCorporate">Corporate / Business</label>
+                        <input type="number" id="wprice-corporate" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="wprice-portfolio" style="font-weight:600;" data-i18n="webTypePortfolio">Portfolio / Personal</label>
+                        <input type="number" id="wprice-portfolio" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="wprice-custom_app" style="font-weight:600;" data-i18n="webTypeCustomApp">Custom Web System</label>
+                        <input type="number" id="wprice-custom_app" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="wprice-landing" style="font-weight:600;" data-i18n="webTypeLanding">Landing Page</label>
+                        <input type="number" id="wprice-landing" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="wprice-other" style="font-weight:600;" data-i18n="webTypeOther">Other</label>
+                        <input type="number" id="wprice-other" min="0" step="0.01" value="0">
+                    </div>
+                </div>
+
+                <div class="web-form-grid" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border-color);">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="wprice-maintenance" style="font-weight:600;" data-i18n="labelDefaultMaintenance">Default Monthly Maintenance ($)</label>
+                        <input type="number" id="wprice-maintenance" min="0" step="0.01" value="20">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="wprice-months" style="font-weight:600;" data-i18n="labelDefaultMonths">Default Installment Months</label>
+                        <input type="number" id="wprice-months" min="1" max="60" value="6">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="wprice-cash-discount" style="font-weight:600;" data-i18n="labelCashDiscountPct">Cash Discount (%)</label>
+                        <input type="number" id="wprice-cash-discount" min="0" max="100" step="1" value="0">
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid var(--border-color); padding-top:15px;">
+                    <button type="button" class="btn-secondary" onclick="closeWebsitePricingModal()" style="margin:0;" data-i18n="btnCancel">Cancel</button>
+                    <button type="submit" id="btn-save-web-pricing" class="btn-submit" style="margin:0;">
+                        <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btnSavePricing">Save Pricing Settings</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Firebase SDK Compat -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -2439,15 +3027,15 @@
                 thOrdersPlaced:     "Orders Placed",
                 thTotalSpending:    "Total Spending",
                 firebaseConnection: "Firebase Cloud Connection",
-                  btnSaveConfig:      "حفظ الإعدادات",
-                  gatewaysTitle:      "إعدادات المتجر والعملة",
-                  gatewaysDesc:       "قم بضبط سعر صرف العملة وتكلفة التوصيل والنسخ الاحتياطي التلقائي.",
-                  btnSaveGateways:    "حفظ الإعدادات",
-                  dangerZone:         "منطقة الخطر",
-                  btnReset:           "إعادة ضبط قاعدة البيانات",
-                  editProductTitle:   "تعديل تفاصيل المنتج",
-                  btnSaveChanges:     "حفظ التغييرات",
-                  thActions:          "إجراءات",
+                  btnSaveConfig:      "Save Config",
+                  gatewaysTitle:      "Store & Currency Settings",
+                  gatewaysDesc:       "Configure exchange rate, delivery fee, WhatsApp, and automatic backups.",
+                  btnSaveGateways:    "Save Settings",
+                  dangerZone:         "Danger Zone",
+                  btnReset:           "Reset Local Database",
+                  editProductTitle:   "Edit Product Details",
+                  btnSaveChanges:     "Save Changes",
+                  thActions:          "Actions",
                  navAnalytics:       "Analytics",
                  salesChartTitle:    "Sales Revenue Chart",
                  chartTypeLine:      "Line",
@@ -2503,10 +3091,17 @@
                 statWebRemaining:   "Remaining Installments",
                 statWebMaintenance: "Monthly Maintenance",
                 websitesArchiveTitle:"Websites & Installments Archive",
-                websitesArchiveSub: "Manage client websites, track cash & installment payments, monthly maintenance subscriptions, and payment history.",
+                websitesArchiveSub: "Manage client websites, quick requests, cash & installment payments, monthly maintenance subscriptions, and payment history.",
+                btnWebPricingSettings:"Pricing Settings",
+                btnQuickWebRequest: "Quick Request",
                 btnAddWebsite:      "Add New Website",
+                quickReqModalTitle: "Quick Website Request",
+                quickReqModalSub:   "Log a new client website request without a fixed price; set pricing anytime later.",
+                labelWebsiteNameOptional:"Website / Project Name (Optional)",
+                labelRequestDetails:"Website Details & Requirements",
+                btnSaveQuickRequest:"Save Request",
                 addWebsiteTitle:    "Add New Website Project",
-                addWebsiteSub:      "Track website details, installment plan, payments & monthly maintenance.",
+                addWebsiteSub:      "Track website details, cash/installment plan, payments & monthly maintenance.",
                 editWebsiteTitle:   "Edit Website Project",
                 thClient:           "Client / Contact",
                 thWebsite:          "Website / Domain",
@@ -2515,16 +3110,27 @@
                 thMaintenance:      "Monthly Maintenance",
                 thSiteStatus:       "Status",
                 allPaymentTypes:    "All Payment Types",
+                optPaymentUnpriced: "Pending Quote",
                 optPaymentCash:     "Cash Only",
                 optPaymentInstallment:"Installment Plans",
                 allDebtStatus:      "All Payment Statuses",
-                optFullyPaid:       "Fully Paid (خالص)",
-                optHasRemaining:    "Has Remaining Debt (متبقي أقساط)",
+                optFullyPaid:       "Fully Paid",
+                optHasRemaining:    "Has Remaining Debt",
                 allSiteStatuses:    "All Site Statuses",
+                optStatusRequest:   "New Request",
                 optStatusInDev:     "In Development",
                 optStatusActive:    "Active & Live",
                 optStatusCompleted: "Completed",
                 optStatusSuspended: "Suspended",
+                optArchiveActive:   "Active Projects",
+                optArchiveOnly:     "Archived Only",
+                optArchiveAll:      "All (Active & Archived)",
+                webTypeEcommerce:   "E-Commerce Store",
+                webTypeCorporate:   "Corporate / Business",
+                webTypePortfolio:   "Portfolio / Personal",
+                webTypeCustomApp:   "Custom Web System",
+                webTypeLanding:     "Landing Page",
+                webTypeOther:       "Other",
                 labelClientName:    "Client Name",
                 labelClientPhone:   "Phone / WhatsApp",
                 labelWebsiteName:   "Website Name",
@@ -2532,83 +3138,50 @@
                 labelWebsiteType:   "Website Type",
                 labelTotalAmount:   "Total Amount",
                 labelPaymentType:   "Payment Plan",
-                installmentSettingsTitle:"Installment Plan Settings",
+                installmentSettingsTitle:"Payment & Installment Settings",
                 labelInstallmentMonths:"Installment Months",
                 labelPaidSoFar:     "Amount Paid so far",
+                btnMarkPaidFull:    "Full",
                 labelRemainingAmount:"Remaining to Pay",
                 labelMonthlyRate:   "Estimated Monthly Installment",
                 labelMaintenanceFee:"Monthly Maintenance Fee",
                 labelMaintenanceStatus:"Maintenance Status",
+                maintActive:        "Active Subscription",
+                maintFree:          "Free Warranty Period",
+                maintPending:       "Pending Payment",
+                maintStopped:       "Stopped / None",
                 labelSiteStatus:    "Project Status",
                 labelDeliveryDate:  "Delivery / Due Date",
                 labelNotes:         "Notes & Specifications",
                 btnSaveWebsite:     "Save Website Project",
                 btnCancel:          "Cancel",
                 recordPaymentTitle: "Record Payment",
+                recordPaymentSub:   "Log client payment and view payment history",
                 labelPaymentCategory:"Payment Category",
+                payTypeInstallment: "Installment Payment",
+                payTypeCash:        "Cash Payment",
+                payTypeDownpayment: "Down Payment",
+                payTypeMaintenance: "Monthly Maintenance",
+                payTypeOther:       "Other / Custom Service",
                 labelPaymentAmount: "Payment Amount",
                 labelPaymentDate:   "Payment Date",
-                labelPaymentNote:   "Receipt / Note",
+                labelPaymentNote:   "Receipt # / Note",
                 btnConfirmPayment:  "Confirm & Record Payment",
+                paymentHistoryTitle:"Payment History",
+                webPricingModalTitle:"Website Pricing & Plan Defaults",
+                webPricingModalSub: "Customize default prices (USD) for each website type, cash discount, installments, and monthly maintenance. Set 0 to leave unpriced by default.",
+                labelDefaultMaintenance:"Default Monthly Maintenance ($)",
+                labelDefaultMonths: "Default Installment Months",
+                labelCashDiscountPct:"Cash Discount (%)",
+                btnSavePricing:     "Save Pricing Settings",
+                webCloudSyncBanner: "Saved locally in this browser. Deploy the updated firestore.rules in Firebase Console to enable live cloud sync for Websites.",
              },
              ar: {
                  storeName:          "A Laps",
                  thStockStatus:      "حالة المخزون",
                  navDashboard:       "لوحة التحكم",
-                navWebsites:        "أرشيف المواقع والتقسيط",
-                statWebTotal:       "إجمالي المواقع",
-                statWebTotalValue:  "إجمالي قيمة العقود",
-                statWebPaid:        "المبالغ المحصلة",
-                statWebRemaining:   "المتبقي للأقساط",
-                statWebMaintenance: "دخل الصيانة الشهري",
-                websitesArchiveTitle:"أرشيف إدارة ومشاريع المواقع والتقسيط",
-                websitesArchiveSub: "متابعة مشاريع ومواقع العملاء، الدفع الكاش والتقسيط، رسوم الصيانة الشهرية وسجل الدفعات.",
-                btnAddWebsite:      "إضافة موقع جديد",
-                addWebsiteTitle:    "إضافة مشروع موقع عميل جديد",
-                addWebsiteSub:      "تسجيل بيانات الموقع، خطة التقسيط، المبالغ المحصلة والصيانة الشهرية.",
-                editWebsiteTitle:   "تعديل بيانات مشروع الموقع",
-                thClient:           "العميل والتواصل",
-                thWebsite:          "اسم الموقع والدومين",
-                thPaymentType:      "خطة الدفع",
-                thInstallmentProgress:"المدفوع ونسبة التقسيط",
-                thMaintenance:      "الصيانة الشهرية",
-                thSiteStatus:       "حالة الموقع",
-                allPaymentTypes:    "كل طرق الدفع",
-                optPaymentCash:     "كاش فقط",
-                optPaymentInstallment:"تقسيط",
-                allDebtStatus:      "حالة المستحقات",
-                optFullyPaid:       "مدفوع بالكامل (خالص)",
-                optHasRemaining:    "متبقي أقساط مستحقة",
-                allSiteStatuses:    "كل حالات المواقع",
-                optStatusInDev:     "قيد التطوير والبرمجة",
-                optStatusActive:    "نشط ومسلّم",
-                optStatusCompleted: "مكتمل وخالص",
-                optStatusSuspended: "متوقف",
-                labelClientName:    "اسم العميل",
-                labelClientPhone:   "رقم الهاتف / الواتساب",
-                labelWebsiteName:   "اسم الموقع",
-                labelDomainUrl:     "رابط الدومين / الموقع",
-                labelWebsiteType:   "نوع الموقع",
-                labelTotalAmount:   "المبلغ الإجمالي",
-                labelPaymentType:   "طريقة الدفع",
-                installmentSettingsTitle:"تفاصيل التقسيط والأقساط",
-                labelInstallmentMonths:"عدد أشهر التقسيط",
-                labelPaidSoFar:     "المبلغ المدفوع حتى الآن",
-                labelRemainingAmount:"المبلغ المتبقي",
-                labelMonthlyRate:   "القسط الشهري المقدر",
-                labelMaintenanceFee:"رسوم الصيانة الشهرية",
-                labelMaintenanceStatus:"حالة الصيانة",
-                labelSiteStatus:    "حالة المشروع",
-                labelDeliveryDate:  "تاريخ التسليم",
-                labelNotes:         "الملاحظات والمواصفات",
-                btnSaveWebsite:     "حفظ مشروع الموقع",
-                btnCancel:          "إلغاء",
-                recordPaymentTitle: "تسجيل دفعة / قسط جديد",
-                labelPaymentCategory:"نوع الدفعة",
-                labelPaymentAmount: "مبلغ الدفعة",
-                labelPaymentDate:   "تاريخ الدفع",
-                labelPaymentNote:   "رقم الإيصال أو الملاحظة",
-                btnConfirmPayment:  "تأكيد وتسجيل الدفعة",
+                 navSuppliers:       "الموردون",
+                 navPendingOrders:   "الطلبات المعلقة",
                 navScanner:         "ماسح الصور الذكي",
                 scannerTitle:       "ماسح ومستخرج المنتجات الذكي من الصور",
                 scannerSubtitle:    "ارفع صور الأجهزة لاستخراج اسم الجهاز، السعر، وإضافة 15$ تلقائياً، والوصف في بطاقة مستقلة لكل صورة.",
@@ -2755,60 +3328,97 @@
                 allSuppliers:       "كل الموردين",
                 navGuestOrders:     "طلبات الضيوف",
                 guestOrdersTitle:   "تتبع طلبات الضيوف",
-                navWebsites:        "أرشيف المواقع والتقسيط",
+                navWebsites:        "المواقع والتقسيط",
                 statWebTotal:       "إجمالي المواقع",
                 statWebTotalValue:  "إجمالي قيمة العقود",
                 statWebPaid:        "المحصل (المدفوع)",
                 statWebRemaining:   "الأقساط المتبقية",
                 statWebMaintenance: "الصيانة الشهرية",
-                websitesArchiveTitle:"أرشيف وتتبع المواقع والتقسيط",
-                websitesArchiveSub: "إدارة مواقع العملاء، تتبع دفعات الكاش والأقساط، اشتراكات الصيانة الشهرية، وسجل السداد.",
-                btnAddWebsite:      "إضافة موقع جديد",
+                websitesArchiveTitle:"إدارة مشاريع المواقع والتقسيط",
+                websitesArchiveSub: "إدارة مواقع العملاء، تسجيل الطلبات السريعة بدون سعر ثابت، تتبع دفعات الكاش والأقساط، اشتراكات الصيانة الشهرية وسجل الدفعات.",
+                btnWebPricingSettings:"إعدادات الأسعار",
+                btnQuickWebRequest: "طلب موقع سريع",
+                btnAddWebsite:      "إضافة مشروع موقع",
+                quickReqModalTitle: "طلب موقع سريع (بدون سعر ثابت)",
+                quickReqModalSub:   "سجّل طلب عميل جديد (نوع الموقع + التفاصيل + رقم الهاتف) ويمكنك تحديد السعر وخطة الدفع لاحقاً.",
+                labelWebsiteNameOptional:"اسم الموقع / المشروع (اختياري)",
+                labelRequestDetails:"تفاصيل ومتطلبات الموقع",
+                btnSaveQuickRequest:"حفظ الطلب",
                 addWebsiteTitle:    "إضافة مشروع موقع إلكتروني",
-                addWebsiteSub:      "تتبع تفاصيل الموقع، خطة الأقساط، الدفعات والصيانة الشهرية.",
+                addWebsiteSub:      "تتبع تفاصيل الموقع، خطة الدفع (كاش أو تقسيط)، الدفعات والصيانة الشهرية.",
                 editWebsiteTitle:   "تعديل بيانات مشروع الموقع",
                 thClient:           "العميل / التواصل",
                 thWebsite:          "اسم الموقع / الدومين",
                 thPaymentType:      "طريقة الدفع",
-                thInstallmentProgress:"نسبة سداد الأقساط",
-                thMaintenance:      "الصيانة والدعم الشهري",
+                thInstallmentProgress:"نسبة السداد والأقساط",
+                thMaintenance:      "الصيانة الشهرية",
                 thSiteStatus:       "حالة الموقع",
                 allPaymentTypes:    "جميع طرق الدفع",
+                optPaymentUnpriced: "قيد التسعير (بدون سعر)",
                 optPaymentCash:     "كاش كامل",
                 optPaymentInstallment:"أقساط شهرية",
                 allDebtStatus:      "جميع حالات السداد",
                 optFullyPaid:       "مسدد بالكامل (خالص)",
                 optHasRemaining:    "متبقي عليه أقساط",
                 allSiteStatuses:    "جميع حالات المواقع",
+                optStatusRequest:   "طلب جديد",
                 optStatusInDev:     "قيد التصميم والتطوير",
                 optStatusActive:    "نشط ومسلّم للعميل",
                 optStatusCompleted: "مكتمل ومسدد بالكامل",
                 optStatusSuspended: "متوقف مؤقتاً",
+                optArchiveActive:   "المشاريع النشطة",
+                optArchiveOnly:     "المشاريع المؤرشفة فقط",
+                optArchiveAll:      "الكل (النشط والمؤرشف)",
+                webTypeEcommerce:   "متجر إلكتروني",
+                webTypeCorporate:   "موقع شركة تعريفي",
+                webTypePortfolio:   "بورتفوليو / شخصي",
+                webTypeCustomApp:   "نظام ويب مخصص / منصة",
+                webTypeLanding:     "صفحة هبوط تسويقية",
+                webTypeOther:       "أخرى",
                 labelClientName:    "اسم العميل / الشركة",
                 labelClientPhone:   "رقم الهاتف / الواتساب",
                 labelWebsiteName:   "اسم الموقع",
                 labelDomainUrl:     "رابط الموقع / الدومين",
                 labelWebsiteType:   "نوع الموقع",
-                labelTotalAmount:   "المبلغ الإجمالي للتصميم",
+                labelTotalAmount:   "المبلغ الإجمالي",
                 labelPaymentType:   "طريقة الدفع",
-                installmentSettingsTitle:"تفاصيل وخطة التقسيط",
+                installmentSettingsTitle:"تفاصيل السداد والتقسيط",
                 labelInstallmentMonths:"عدد أشهر التقسيط",
                 labelPaidSoFar:     "المبلغ المدفوع حتى الآن",
+                btnMarkPaidFull:    "كامل",
                 labelRemainingAmount:"المبلغ المتبقي للسداد",
                 labelMonthlyRate:   "القسط الشهري التقديري",
                 labelMaintenanceFee:"رسوم الصيانة الشهرية",
                 labelMaintenanceStatus:"حالة اشتراك الصيانة",
+                maintActive:        "اشتراك صيانة نشط",
+                maintFree:          "فترة ضمان مجانية",
+                maintPending:       "بانتظار السداد",
+                maintStopped:       "متوقفة / بدون صيانة",
                 labelSiteStatus:    "حالة المشروع",
                 labelDeliveryDate:  "تاريخ التسليم المتوقع",
-                labelNotes:         "ملاحظات ومواصفات خاصة",
+                labelNotes:         "ملاحظات ومواصفات الموقع",
                 btnSaveWebsite:     "حفظ مشروع الموقع",
                 btnCancel:          "إلغاء",
                 recordPaymentTitle: "تسجيل دفعة / قسط",
+                recordPaymentSub:   "تسجيل دفعة جديدة ومراجعة سجل الدفعات السابقة",
                 labelPaymentCategory:"نوع الدفعة",
+                payTypeInstallment: "دفعة قسط من قيمة الموقع",
+                payTypeCash:        "دفعة كاش",
+                payTypeDownpayment: "دفعة أولى / مقدم",
+                payTypeMaintenance: "رسوم صيانة شهرية",
+                payTypeOther:       "خدمة إضافية / أخرى",
                 labelPaymentAmount: "قيمة الدفعة",
                 labelPaymentDate:   "تاريخ الدفعة",
                 labelPaymentNote:   "رقم الإيصال / ملاحظة",
                 btnConfirmPayment:  "تأكيد وتسجيل الدفعة",
+                paymentHistoryTitle:"سجل الدفعات السابقة",
+                webPricingModalTitle:"إعدادات أسعار المواقع والخطط",
+                webPricingModalSub: "خصّص الأسعار الافتراضية (بالدولار) لكل نوع موقع، نسبة خصم الكاش، عدد أشهر التقسيط، ورسوم الصيانة الشهرية. ضع 0 لتركه بدون سعر افتراضي.",
+                labelDefaultMaintenance:"رسوم الصيانة الشهرية الافتراضية ($)",
+                labelDefaultMonths: "عدد أشهر التقسيط الافتراضي",
+                labelCashDiscountPct:"نسبة خصم الدفع الكاش (%)",
+                btnSavePricing:     "حفظ إعدادات الأسعار",
+                webCloudSyncBanner: "يتم الحفظ حالياً محلياً في المتصفح. انشر ملف firestore.rules المحدّث في Firebase Console لتفعيل المزامنة السحابية الفورية لقسم المواقع.",
             }
         };
 
@@ -3399,8 +4009,131 @@
             },
 
             // WEBSITES & INSTALLMENTS ARCHIVE
+            _websitesFirestoreDenied: false,
+
+            _canUseFirestoreWebsites() {
+                if (!isFirebaseActive || !db || this._websitesFirestoreDenied) return false;
+                try {
+                    const user = firebase.auth && firebase.auth().currentUser;
+                    return Boolean(user && !user.isAnonymous);
+                } catch (e) {
+                    return false;
+                }
+            },
+
+            _markWebsitesFirestoreDenied() {
+                this._websitesFirestoreDenied = true;
+                const banner = document.getElementById('websites-cloud-sync-banner');
+                if (banner) banner.style.display = 'flex';
+            },
+
+            _hideWebsitesCloudSyncBanner() {
+                const banner = document.getElementById('websites-cloud-sync-banner');
+                if (banner) banner.style.display = 'none';
+            },
+
+            subscribeToWebsitePricing(callback) {
+                const defaultPricing = {
+                    ecommerce: 0,
+                    corporate: 0,
+                    portfolio: 0,
+                    custom_app: 0,
+                    landing: 0,
+                    other: 0,
+                    defaultMaintenanceFee: 20,
+                    defaultInstallmentMonths: 6,
+                    cashDiscountPercent: 0
+                };
+                if (this._canUseFirestoreWebsites()) {
+                    const cached = localStorage.getItem('cached_firestore_website_pricing');
+                    if (cached) {
+                        try {
+                            callback({ ...defaultPricing, ...JSON.parse(cached) });
+                        } catch (e) {
+                            callback({ ...defaultPricing });
+                        }
+                    } else {
+                        callback({ ...defaultPricing });
+                    }
+
+                    return db.collection('settings').doc('websites_pricing').onSnapshot(doc => {
+                        this._hideWebsitesCloudSyncBanner();
+                        const data = doc.exists ? { ...defaultPricing, ...doc.data() } : { ...defaultPricing };
+                        localStorage.setItem('cached_firestore_website_pricing', JSON.stringify(data));
+                        callback(data);
+                    }, error => {
+                        console.warn("Error subscribing to website pricing:", error);
+                        if (error && error.code === 'permission-denied') {
+                            this._markWebsitesFirestoreDenied();
+                        }
+                        this._fallbackWebsitePricingSubscribe(callback, defaultPricing);
+                    });
+                } else {
+                    return this._fallbackWebsitePricingSubscribe(callback, defaultPricing);
+                }
+            },
+
+            _fallbackWebsitePricingSubscribe(callback, defaultPricing) {
+                const load = () => {
+                    try {
+                        const stored = JSON.parse(localStorage.getItem('mock_website_pricing'));
+                        callback(stored ? { ...defaultPricing, ...stored } : { ...defaultPricing });
+                    } catch (e) {
+                        callback({ ...defaultPricing });
+                    }
+                };
+                load();
+                const listener = (e) => {
+                    if (e.key === 'mock_website_pricing') load();
+                };
+                window.addEventListener('storage', listener);
+                window.addEventListener('local_website_pricing_changed', load);
+                return () => {
+                    window.removeEventListener('storage', listener);
+                    window.removeEventListener('local_website_pricing_changed', load);
+                };
+            },
+
+            async saveWebsitePricing(pricing) {
+                const clean = {
+                    ecommerce: Math.max(0, Number(pricing.ecommerce) || 0),
+                    corporate: Math.max(0, Number(pricing.corporate) || 0),
+                    portfolio: Math.max(0, Number(pricing.portfolio) || 0),
+                    custom_app: Math.max(0, Number(pricing.custom_app) || 0),
+                    landing: Math.max(0, Number(pricing.landing) || 0),
+                    other: Math.max(0, Number(pricing.other) || 0),
+                    defaultMaintenanceFee: Math.max(0, Number(pricing.defaultMaintenanceFee) || 0),
+                    defaultInstallmentMonths: Math.max(1, Math.min(60, Number(pricing.defaultInstallmentMonths) || 6)),
+                    cashDiscountPercent: Math.max(0, Math.min(100, Number(pricing.cashDiscountPercent) || 0)),
+                    updatedAt: new Date().toISOString()
+                };
+
+                const saveLocal = () => {
+                    localStorage.setItem('mock_website_pricing', JSON.stringify(clean));
+                    window.dispatchEvent(new Event('local_website_pricing_changed'));
+                };
+
+                if (this._canUseFirestoreWebsites()) {
+                    try {
+                        await db.collection('settings').doc('websites_pricing').set(clean, { merge: true });
+                        localStorage.setItem('cached_firestore_website_pricing', JSON.stringify(clean));
+                        return clean;
+                    } catch (err) {
+                        if (err && err.code === 'permission-denied') {
+                            this._markWebsitesFirestoreDenied();
+                            saveLocal();
+                            return clean;
+                        }
+                        throw err;
+                    }
+                } else {
+                    saveLocal();
+                }
+                return clean;
+            },
+
             subscribeToWebsites(callback) {
-                if (isFirebaseActive) {
+                if (this._canUseFirestoreWebsites()) {
                     const cached = localStorage.getItem('cached_firestore_websites');
                     if (cached) {
                         try {
@@ -3411,6 +4144,7 @@
                     }
 
                     return db.collection('websites').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+                        this._hideWebsitesCloudSyncBanner();
                         const websites = [];
                         snapshot.forEach(doc => {
                             websites.push({ id: doc.id, ...doc.data() });
@@ -3418,7 +4152,10 @@
                         localStorage.setItem('cached_firestore_websites', JSON.stringify(websites));
                         callback(websites);
                     }, error => {
-                        console.error("Error subscribing to websites:", error);
+                        console.warn("Error subscribing to websites:", error);
+                        if (error && error.code === 'permission-denied') {
+                            this._markWebsitesFirestoreDenied();
+                        }
                         this._fallbackWebsitesSubscribe(callback);
                     });
                 } else {
@@ -3429,7 +4166,7 @@
             _fallbackWebsitesSubscribe(callback) {
                 const getAndCallback = () => {
                     const websites = JSON.parse(localStorage.getItem('mock_websites')) || [];
-                    websites.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+                    websites.sort((a,b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
                     callback(websites);
                 };
                 getAndCallback();
@@ -3445,150 +4182,301 @@
             },
 
             async addWebsiteProject(project) {
-                const total = Number(project.totalAmount) || 0;
-                const paid = Number(project.paidAmount) || 0;
+                const paymentType = project.paymentType || "unpriced";
+                const total = paymentType === 'unpriced' ? 0 : Math.max(0, Number(project.totalAmount) || 0);
+                const paid = paymentType === 'unpriced' ? 0 : Math.max(0, Number(project.paidAmount) || 0);
                 const remaining = Math.max(0, total - paid);
-                const months = Number(project.installmentMonths) || 1;
-                const monthlyRate = months > 0 ? (total / months) : total;
+                const months = Math.max(1, Number(project.installmentMonths) || 1);
+                const monthlyRate = (paymentType === 'installment' && months > 0) ? (total / months) : 0;
 
                 const newProject = {
-                    clientName: project.clientName || "",
-                    clientPhone: project.clientPhone || "",
-                    clientEmail: project.clientEmail || "",
-                    websiteName: project.websiteName || "",
-                    domainUrl: project.domainUrl || "",
+                    clientName: (project.clientName || "").trim(),
+                    clientPhone: (project.clientPhone || "").trim(),
+                    clientEmail: (project.clientEmail || "").trim(),
+                    websiteName: (project.websiteName || "").trim(),
+                    domainUrl: (project.domainUrl || "").trim(),
                     websiteType: project.websiteType || "ecommerce",
                     currency: project.currency || "USD",
                     totalAmount: total,
-                    paymentType: project.paymentType || "cash",
+                    paymentType: paymentType,
                     installmentMonths: months,
                     paidAmount: paid,
                     remainingAmount: remaining,
                     monthlyInstallment: Number(monthlyRate.toFixed(2)),
-                    monthlyMaintenanceFee: Number(project.monthlyMaintenanceFee) || 0,
-                    maintenanceStatus: project.maintenanceStatus || "active",
-                    status: project.status || "in_dev",
+                    monthlyMaintenanceFee: Math.max(0, Number(project.monthlyMaintenanceFee) || 0),
+                    maintenanceStatus: project.maintenanceStatus || "stopped",
+                    status: project.status || (paymentType === 'unpriced' ? "request" : "in_dev"),
+                    isArchived: Boolean(project.isArchived),
                     startDate: project.startDate || new Date().toISOString().slice(0, 10),
                     deliveryDate: project.deliveryDate || "",
-                    notes: project.notes || "",
-                    payments: project.payments || (paid > 0 ? [{
+                    notes: (project.notes || "").trim(),
+                    payments: Array.isArray(project.payments) ? project.payments : (paid > 0 ? [{
+                        paymentId: 'pay_' + Date.now(),
                         date: new Date().toISOString().slice(0, 10),
                         amount: paid,
-                        type: project.paymentType === 'installment' ? 'downpayment' : 'cash',
+                        type: paymentType === 'installment' ? 'downpayment' : 'cash',
                         note: 'Initial payment / الدفعة الأولى'
                     }] : []),
                     createdAt: new Date().toISOString()
                 };
 
-                if (isFirebaseActive) {
-                    await db.collection('websites').add(newProject);
-                } else {
+                const saveLocal = () => {
                     const websites = JSON.parse(localStorage.getItem('mock_websites')) || [];
-                    newProject.id = Date.now().toString();
+                    newProject.id = 'web_' + Date.now().toString();
                     websites.push(newProject);
                     localStorage.setItem('mock_websites', JSON.stringify(websites));
                     window.dispatchEvent(new Event('local_websites_changed'));
+                };
+
+                if (this._canUseFirestoreWebsites()) {
+                    try {
+                        await db.collection('websites').add(newProject);
+                    } catch (err) {
+                        if (err && err.code === 'permission-denied') {
+                            this._markWebsitesFirestoreDenied();
+                            saveLocal();
+                            return;
+                        }
+                        throw err;
+                    }
+                } else {
+                    saveLocal();
                 }
             },
 
             async updateWebsiteProject(id, projectData) {
-                const total = Number(projectData.totalAmount) || 0;
-                const paid = Number(projectData.paidAmount) || 0;
+                const paymentType = projectData.paymentType || "cash";
+                const total = paymentType === 'unpriced' ? 0 : Math.max(0, Number(projectData.totalAmount) || 0);
+                const paid = paymentType === 'unpriced' ? 0 : Math.max(0, Number(projectData.paidAmount) || 0);
                 const remaining = Math.max(0, total - paid);
-                const months = Number(projectData.installmentMonths) || 1;
-                const monthlyRate = months > 0 ? (total / months) : total;
+                const months = Math.max(1, Number(projectData.installmentMonths) || 1);
+                const monthlyRate = (paymentType === 'installment' && months > 0) ? (total / months) : 0;
 
                 const updateData = {
-                    clientName: projectData.clientName,
-                    clientPhone: projectData.clientPhone,
-                    clientEmail: projectData.clientEmail || "",
-                    websiteName: projectData.websiteName,
-                    domainUrl: projectData.domainUrl || "",
+                    clientName: (projectData.clientName || "").trim(),
+                    clientPhone: (projectData.clientPhone || "").trim(),
+                    clientEmail: (projectData.clientEmail || "").trim(),
+                    websiteName: (projectData.websiteName || "").trim(),
+                    domainUrl: (projectData.domainUrl || "").trim(),
                     websiteType: projectData.websiteType || "ecommerce",
                     currency: projectData.currency || "USD",
                     totalAmount: total,
-                    paymentType: projectData.paymentType || "cash",
+                    paymentType: paymentType,
                     installmentMonths: months,
                     paidAmount: paid,
                     remainingAmount: remaining,
                     monthlyInstallment: Number(monthlyRate.toFixed(2)),
-                    monthlyMaintenanceFee: Number(projectData.monthlyMaintenanceFee) || 0,
-                    maintenanceStatus: projectData.maintenanceStatus || "active",
+                    monthlyMaintenanceFee: Math.max(0, Number(projectData.monthlyMaintenanceFee) || 0),
+                    maintenanceStatus: projectData.maintenanceStatus || "stopped",
                     status: projectData.status || "in_dev",
                     deliveryDate: projectData.deliveryDate || "",
-                    notes: projectData.notes || ""
+                    notes: (projectData.notes || "").trim(),
+                    updatedAt: new Date().toISOString()
                 };
 
-                if (isFirebaseActive) {
-                    await db.collection('websites').doc(id).update(updateData);
-                } else {
+                const saveLocal = () => {
                     let websites = JSON.parse(localStorage.getItem('mock_websites')) || [];
                     websites = websites.map(w => w.id === id ? { ...w, ...updateData } : w);
                     localStorage.setItem('mock_websites', JSON.stringify(websites));
                     window.dispatchEvent(new Event('local_websites_changed'));
+                };
+
+                if (this._canUseFirestoreWebsites()) {
+                    try {
+                        await db.collection('websites').doc(id).update(updateData);
+                    } catch (err) {
+                        if (err && err.code === 'permission-denied') {
+                            this._markWebsitesFirestoreDenied();
+                            saveLocal();
+                            return;
+                        }
+                        throw err;
+                    }
+                } else {
+                    saveLocal();
+                }
+            },
+
+            async toggleArchiveWebsiteProject(id, isArchived) {
+                const updateData = {
+                    isArchived: Boolean(isArchived),
+                    archivedAt: isArchived ? new Date().toISOString() : null
+                };
+                const saveLocal = () => {
+                    let websites = JSON.parse(localStorage.getItem('mock_websites')) || [];
+                    websites = websites.map(w => w.id === id ? { ...w, ...updateData } : w);
+                    localStorage.setItem('mock_websites', JSON.stringify(websites));
+                    window.dispatchEvent(new Event('local_websites_changed'));
+                };
+
+                if (this._canUseFirestoreWebsites()) {
+                    try {
+                        await db.collection('websites').doc(id).update(updateData);
+                    } catch (err) {
+                        if (err && err.code === 'permission-denied') {
+                            this._markWebsitesFirestoreDenied();
+                            saveLocal();
+                            return;
+                        }
+                        throw err;
+                    }
+                } else {
+                    saveLocal();
                 }
             },
 
             async deleteWebsiteProject(id) {
-                if (isFirebaseActive) {
-                    await db.collection('websites').doc(id).delete();
-                } else {
+                const deleteLocal = () => {
                     let websites = JSON.parse(localStorage.getItem('mock_websites')) || [];
                     websites = websites.filter(w => w.id !== id);
                     localStorage.setItem('mock_websites', JSON.stringify(websites));
                     window.dispatchEvent(new Event('local_websites_changed'));
+                };
+
+                if (this._canUseFirestoreWebsites()) {
+                    try {
+                        await db.collection('websites').doc(id).delete();
+                    } catch (err) {
+                        if (err && err.code === 'permission-denied') {
+                            this._markWebsitesFirestoreDenied();
+                            deleteLocal();
+                            return;
+                        }
+                        throw err;
+                    }
+                } else {
+                    deleteLocal();
                 }
             },
 
             async recordWebsitePayment(id, paymentRecord) {
-                if (isFirebaseActive) {
-                    const docRef = db.collection('websites').doc(id);
-                    const doc = await docRef.get();
-                    if (!doc.exists) return;
-                    const data = doc.data();
-                    const newPayments = Array.isArray(data.payments) ? [...data.payments] : [];
-                    newPayments.push(paymentRecord);
-                    
-                    let newPaid = Number(data.paidAmount) || 0;
-                    if (paymentRecord.type === 'installment' || paymentRecord.type === 'downpayment' || paymentRecord.type === 'cash') {
-                        newPaid += Number(paymentRecord.amount) || 0;
-                    }
-                    const total = Number(data.totalAmount) || 0;
-                    const newRemaining = Math.max(0, total - newPaid);
-                    let newStatus = data.status;
-                    if (newRemaining === 0 && data.status === 'in_dev') {
-                        newStatus = 'active';
-                    }
+                const enrichedRecord = {
+                    paymentId: paymentRecord.paymentId || ('pay_' + Date.now()),
+                    date: paymentRecord.date || new Date().toISOString().slice(0, 10),
+                    amount: Math.max(0, Number(paymentRecord.amount) || 0),
+                    type: paymentRecord.type || 'installment',
+                    note: (paymentRecord.note || '').trim()
+                };
+                const isContractPayment = ['installment', 'downpayment', 'cash'].includes(enrichedRecord.type);
 
-                    await docRef.update({
-                        payments: newPayments,
-                        paidAmount: newPaid,
-                        remainingAmount: newRemaining,
-                        status: newStatus
-                    });
-                } else {
+                const saveLocal = () => {
                     let websites = JSON.parse(localStorage.getItem('mock_websites')) || [];
                     websites = websites.map(w => {
                         if (w.id === id) {
                             const newPayments = Array.isArray(w.payments) ? [...w.payments] : [];
-                            newPayments.push(paymentRecord);
+                            newPayments.push(enrichedRecord);
                             let newPaid = Number(w.paidAmount) || 0;
-                            if (paymentRecord.type === 'installment' || paymentRecord.type === 'downpayment' || paymentRecord.type === 'cash') {
-                                newPaid += Number(paymentRecord.amount) || 0;
+                            if (isContractPayment) {
+                                newPaid += enrichedRecord.amount;
                             }
                             const total = Number(w.totalAmount) || 0;
                             const newRemaining = Math.max(0, total - newPaid);
+                            let newStatus = w.status;
+                            if (total > 0 && newRemaining === 0 && w.status === 'in_dev') {
+                                newStatus = 'active';
+                            }
                             return {
                                 ...w,
                                 payments: newPayments,
-                                paidAmount: newPaid,
-                                remainingAmount: newRemaining
+                                paidAmount: Number(newPaid.toFixed(2)),
+                                remainingAmount: Number(newRemaining.toFixed(2)),
+                                status: newStatus
                             };
                         }
                         return w;
                     });
                     localStorage.setItem('mock_websites', JSON.stringify(websites));
                     window.dispatchEvent(new Event('local_websites_changed'));
+                };
+
+                if (this._canUseFirestoreWebsites()) {
+                    try {
+                        const docRef = db.collection('websites').doc(id);
+                        const doc = await docRef.get();
+                        if (!doc.exists) return;
+                        const data = doc.data();
+                        const newPayments = Array.isArray(data.payments) ? [...data.payments] : [];
+                        newPayments.push(enrichedRecord);
+
+                        let newPaid = Number(data.paidAmount) || 0;
+                        if (isContractPayment) {
+                            newPaid += enrichedRecord.amount;
+                        }
+                        const total = Number(data.totalAmount) || 0;
+                        const newRemaining = Math.max(0, total - newPaid);
+                        let newStatus = data.status;
+                        if (total > 0 && newRemaining === 0 && data.status === 'in_dev') {
+                            newStatus = 'active';
+                        }
+
+                        await docRef.update({
+                            payments: newPayments,
+                            paidAmount: Number(newPaid.toFixed(2)),
+                            remainingAmount: Number(newRemaining.toFixed(2)),
+                            status: newStatus
+                        });
+                    } catch (err) {
+                        if (err && err.code === 'permission-denied') {
+                            this._markWebsitesFirestoreDenied();
+                            saveLocal();
+                            return;
+                        }
+                        throw err;
+                    }
+                } else {
+                    saveLocal();
+                }
+            },
+
+            async deleteWebsitePayment(id, paymentIndex) {
+                const applyRemoval = (data) => {
+                    const currentPayments = Array.isArray(data.payments) ? [...data.payments] : [];
+                    if (paymentIndex < 0 || paymentIndex >= currentPayments.length) return null;
+                    const removed = currentPayments.splice(paymentIndex, 1)[0];
+                    const wasContractPayment = removed && ['installment', 'downpayment', 'cash'].includes(removed.type);
+                    let newPaid = Number(data.paidAmount) || 0;
+                    if (wasContractPayment) {
+                        newPaid = Math.max(0, newPaid - (Number(removed.amount) || 0));
+                    }
+                    const total = Number(data.totalAmount) || 0;
+                    const newRemaining = Math.max(0, total - newPaid);
+                    return {
+                        payments: currentPayments,
+                        paidAmount: Number(newPaid.toFixed(2)),
+                        remainingAmount: Number(newRemaining.toFixed(2))
+                    };
+                };
+
+                const saveLocal = () => {
+                    let websites = JSON.parse(localStorage.getItem('mock_websites')) || [];
+                    websites = websites.map(w => {
+                        if (w.id === id) {
+                            const updated = applyRemoval(w);
+                            return updated ? { ...w, ...updated } : w;
+                        }
+                        return w;
+                    });
+                    localStorage.setItem('mock_websites', JSON.stringify(websites));
+                    window.dispatchEvent(new Event('local_websites_changed'));
+                };
+
+                if (this._canUseFirestoreWebsites()) {
+                    try {
+                        const docRef = db.collection('websites').doc(id);
+                        const doc = await docRef.get();
+                        if (!doc.exists) return;
+                        const updated = applyRemoval(doc.data());
+                        if (updated) await docRef.update(updated);
+                    } catch (err) {
+                        if (err && err.code === 'permission-denied') {
+                            this._markWebsitesFirestoreDenied();
+                            saveLocal();
+                            return;
+                        }
+                        throw err;
+                    }
+                } else {
+                    saveLocal();
                 }
             }
         };
@@ -3684,22 +4572,286 @@
         let allCustomers = [];
         let allSuppliers = [];
         let allWebsites = [];
+        let websitePricingSettings = {
+            ecommerce: 0,
+            corporate: 0,
+            portfolio: 0,
+            custom_app: 0,
+            landing: 0,
+            other: 0,
+            defaultMaintenanceFee: 20,
+            defaultInstallmentMonths: 6,
+            cashDiscountPercent: 0
+        };
         let currentLang = localStorage.getItem("store_lang") || "ar";
         let activeGatewaySettings = null;
 
         // ----------------------------------------
         // WEBSITES ARCHIVE & INSTALLMENTS CONTROLLER
         // ----------------------------------------
+        function getWebsiteTypeLabel(type, isAr) {
+            const labels = {
+                ecommerce:  isAr ? 'متجر إلكتروني' : 'E-Commerce',
+                corporate:  isAr ? 'موقع شركة' : 'Corporate',
+                portfolio:  isAr ? 'بورتفوليو / شخصي' : 'Portfolio',
+                custom_app: isAr ? 'نظام ويب مخصص' : 'Custom System',
+                landing:    isAr ? 'صفحة هبوط' : 'Landing Page',
+                other:      isAr ? 'أخرى' : 'Other'
+            };
+            return labels[type] || (isAr ? 'موقع إلكتروني' : 'Website');
+        }
+
+        function getPaymentCategoryLabel(type, isAr) {
+            const labels = {
+                installment: isAr ? 'قسط شهري' : 'Installment',
+                cash:        isAr ? 'دفعة كاش' : 'Cash',
+                downpayment: isAr ? 'دفعة أولى' : 'Down Payment',
+                maintenance: isAr ? 'صيانة شهرية' : 'Maintenance',
+                other:       isAr ? 'خدمة إضافية' : 'Other'
+            };
+            return labels[type] || type;
+        }
+
+        function formatWebsiteMixedCurrency(usdVal, lbpVal, suffix = '') {
+            const u = Number(usdVal) || 0;
+            const l = Number(lbpVal) || 0;
+            if (u > 0 && l > 0) {
+                return `$${u.toFixed(2)} + ${Math.round(l).toLocaleString('en')} ل.ل.${suffix}`;
+            }
+            if (l > 0) {
+                return `${Math.round(l).toLocaleString('en')} ل.ل.${suffix}`;
+            }
+            return `$${u.toFixed(2)}${suffix}`;
+        }
+
+        function handleWebsiteSaveError(err, isAr) {
+            console.error("Websites DB error:", err);
+            if (err && err.code === 'permission-denied') {
+                showToast(
+                    isAr
+                        ? 'صلاحية Firestore مرفوضة: يرجى نشر ملف firestore.rules المحدّث في Firebase Console.'
+                        : 'Firestore permission denied: please deploy the updated firestore.rules in Firebase Console.',
+                    'error'
+                );
+            } else {
+                showToast(isAr ? `خطأ أثناء الحفظ: ${err.message}` : `Save error: ${err.message}`, 'error');
+            }
+        }
+
+        // Quick Website Request Modal (Simple Form Without Fixed Prices)
+        function openQuickWebsiteRequestModal() {
+            const form = document.getElementById('website-quick-request-form');
+            if (form) form.reset();
+            const modal = document.getElementById('website-quick-request-modal');
+            if (modal) modal.classList.add('active');
+        }
+
+        function closeQuickWebsiteRequestModal() {
+            const modal = document.getElementById('website-quick-request-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        async function saveQuickWebsiteRequest(e) {
+            e.preventDefault();
+            const isAr = (currentLang === 'ar');
+            const clientName = (document.getElementById('qweb-client-name')?.value || '').trim();
+            const clientPhone = (document.getElementById('qweb-client-phone')?.value || '').trim();
+            const websiteType = document.getElementById('qweb-type')?.value || 'ecommerce';
+            const customName = (document.getElementById('qweb-name')?.value || '').trim();
+            const details = (document.getElementById('qweb-details')?.value || '').trim();
+
+            if (!clientName || !clientPhone) {
+                showToast(isAr ? 'يرجى إدخال اسم العميل ورقم الهاتف' : 'Please enter client name and phone number', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-quick-request');
+            if (btn) btn.disabled = true;
+
+            try {
+                await DBService.addWebsiteProject({
+                    clientName,
+                    clientPhone,
+                    websiteName: customName || `${getWebsiteTypeLabel(websiteType, isAr)} - ${clientName}`,
+                    domainUrl: '',
+                    websiteType,
+                    currency: 'USD',
+                    totalAmount: 0,
+                    paymentType: 'unpriced',
+                    installmentMonths: Number(websitePricingSettings.defaultInstallmentMonths) || 6,
+                    paidAmount: 0,
+                    monthlyMaintenanceFee: 0,
+                    maintenanceStatus: 'stopped',
+                    status: 'request',
+                    deliveryDate: '',
+                    notes: details
+                });
+                showToast(isAr ? 'تم تسجيل طلب الموقع بنجاح! يمكنك تسعيره في أي وقت.' : 'Website request logged! You can set pricing anytime.');
+                closeQuickWebsiteRequestModal();
+            } catch (err) {
+                handleWebsiteSaveError(err, isAr);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        // Website Default Pricing Settings Modal
+        function openWebsitePricingModal() {
+            const p = websitePricingSettings || {};
+            const setVal = (id, v) => {
+                const el = document.getElementById(id);
+                if (el) el.value = Number(v) || 0;
+            };
+            setVal('wprice-ecommerce', p.ecommerce);
+            setVal('wprice-corporate', p.corporate);
+            setVal('wprice-portfolio', p.portfolio);
+            setVal('wprice-custom_app', p.custom_app);
+            setVal('wprice-landing', p.landing);
+            setVal('wprice-other', p.other);
+            setVal('wprice-maintenance', p.defaultMaintenanceFee !== undefined ? p.defaultMaintenanceFee : 20);
+            const monthsEl = document.getElementById('wprice-months');
+            if (monthsEl) monthsEl.value = Number(p.defaultInstallmentMonths) || 6;
+            setVal('wprice-cash-discount', p.cashDiscountPercent);
+
+            const modal = document.getElementById('website-pricing-modal');
+            if (modal) modal.classList.add('active');
+        }
+
+        function closeWebsitePricingModal() {
+            const modal = document.getElementById('website-pricing-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        async function saveWebsitePricingSettings(e) {
+            e.preventDefault();
+            const isAr = (currentLang === 'ar');
+            const btn = document.getElementById('btn-save-web-pricing');
+            if (btn) btn.disabled = true;
+
+            const newPricing = {
+                ecommerce: Number(document.getElementById('wprice-ecommerce')?.value) || 0,
+                corporate: Number(document.getElementById('wprice-corporate')?.value) || 0,
+                portfolio: Number(document.getElementById('wprice-portfolio')?.value) || 0,
+                custom_app: Number(document.getElementById('wprice-custom_app')?.value) || 0,
+                landing: Number(document.getElementById('wprice-landing')?.value) || 0,
+                other: Number(document.getElementById('wprice-other')?.value) || 0,
+                defaultMaintenanceFee: Number(document.getElementById('wprice-maintenance')?.value) || 0,
+                defaultInstallmentMonths: Math.max(1, Number(document.getElementById('wprice-months')?.value) || 6),
+                cashDiscountPercent: Math.max(0, Math.min(100, Number(document.getElementById('wprice-cash-discount')?.value) || 0))
+            };
+
+            try {
+                websitePricingSettings = await DBService.saveWebsitePricing(newPricing);
+                showToast(isAr ? 'تم حفظ إعدادات أسعار المواقع بنجاح!' : 'Website pricing settings saved!');
+                closeWebsitePricingModal();
+            } catch (err) {
+                handleWebsiteSaveError(err, isAr);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function getConfiguredPriceForType(type, currency) {
+            const usdBase = Number((websitePricingSettings && websitePricingSettings[type]) || 0);
+            if (usdBase <= 0) return 0;
+            if (currency === 'LBP') {
+                const rate = Number(activeGatewaySettings?.usd_exchange_rate) || EXCHANGE_RATE;
+                return Math.round(usdBase * rate);
+            }
+            return usdBase;
+        }
+
+        function handleWebsiteTypeChange() {
+            const isEditing = Boolean(document.getElementById('web-edit-id')?.value);
+            if (isEditing) return;
+            const totalInput = document.getElementById('web-total-amount');
+            if (!totalInput || Number(totalInput.value) > 0) return;
+            applyDefaultPriceForSelectedType(true);
+        }
+
+        function applyDefaultPriceForSelectedType(silent = false) {
+            const isAr = (currentLang === 'ar');
+            const type = document.getElementById('web-type')?.value || 'ecommerce';
+            const currency = document.getElementById('web-currency')?.value || 'USD';
+            const defaultPrice = getConfiguredPriceForType(type, currency);
+            const totalInput = document.getElementById('web-total-amount');
+            const planSelect = document.getElementById('web-payment-type');
+
+            if (defaultPrice > 0) {
+                if (totalInput) totalInput.value = defaultPrice;
+                if (planSelect && planSelect.value === 'unpriced') {
+                    planSelect.value = 'installment';
+                }
+                toggleInstallmentFields();
+                if (!silent) {
+                    showToast(isAr ? `تم تطبيق السعر الافتراضي (${formatPrice(defaultPrice, currency)})` : `Applied default price (${formatPrice(defaultPrice, currency)})`);
+                }
+            } else if (!silent) {
+                showToast(isAr ? 'لم يتم تحديد سعر افتراضي لهذا النوع بعد في إعدادات الأسعار.' : 'No default price configured for this type in Pricing Settings.', 'warning');
+            }
+        }
+
+        function applyCashDiscountToTotal() {
+            const isAr = (currentLang === 'ar');
+            const pct = Number(websitePricingSettings?.cashDiscountPercent) || 0;
+            const totalInput = document.getElementById('web-total-amount');
+            if (!totalInput || pct <= 0) return;
+            const current = Number(totalInput.value) || 0;
+            if (current <= 0) return;
+            const discounted = Number((current * (1 - pct / 100)).toFixed(2));
+            totalInput.value = discounted;
+            calculateWebsiteInstallmentPreview();
+            showToast(isAr ? `تم تطبيق خصم كاش ${pct}%` : `Applied ${pct}% cash discount`);
+        }
+
+        function markWebsitePaidInFullInForm() {
+            const total = Number(document.getElementById('web-total-amount')?.value) || 0;
+            const paidEl = document.getElementById('web-paid-amount');
+            if (paidEl) paidEl.value = total;
+            calculateWebsiteInstallmentPreview();
+        }
+
         function toggleInstallmentFields() {
+            const isAr = (currentLang === 'ar');
             const planType = document.getElementById('web-payment-type')?.value;
-            const installmentBox = document.getElementById('web-installment-box');
-            if (installmentBox) {
-                installmentBox.style.display = (planType === 'installment') ? 'block' : 'none';
+            const summaryBox = document.getElementById('web-pricing-summary-box');
+            const monthsGroup = document.getElementById('web-months-group');
+            const monthlyWrap = document.getElementById('web-calc-monthly-wrap');
+            const totalInput = document.getElementById('web-total-amount');
+            const discountBtn = document.getElementById('btn-apply-cash-discount');
+
+            if (summaryBox) {
+                summaryBox.style.display = (planType === 'unpriced') ? 'none' : 'block';
+            }
+            const statusSelect = document.getElementById('web-status');
+            if (statusSelect && planType !== 'unpriced' && statusSelect.value === 'request') {
+                statusSelect.value = 'in_dev';
+            }
+            if (totalInput) {
+                totalInput.disabled = (planType === 'unpriced');
+                if (planType === 'unpriced') totalInput.value = '0';
+            }
+            if (monthsGroup) {
+                monthsGroup.style.display = (planType === 'installment') ? 'block' : 'none';
+            }
+            if (monthlyWrap) {
+                monthlyWrap.style.display = (planType === 'installment') ? 'block' : 'none';
+            }
+            if (discountBtn) {
+                const pct = Number(websitePricingSettings?.cashDiscountPercent) || 0;
+                if (planType === 'cash' && pct > 0) {
+                    discountBtn.style.display = 'inline-flex';
+                    discountBtn.textContent = isAr ? `تطبيق خصم كاش (-${pct}%)` : `Apply Cash Discount (-${pct}%)`;
+                } else {
+                    discountBtn.style.display = 'none';
+                }
             }
             calculateWebsiteInstallmentPreview();
         }
 
         function calculateWebsiteInstallmentPreview() {
+            const isAr = (currentLang === 'ar');
+            const currency = document.getElementById('web-currency')?.value || 'USD';
             const total = Number(document.getElementById('web-total-amount')?.value) || 0;
             const planType = document.getElementById('web-payment-type')?.value;
             const months = Math.max(1, Number(document.getElementById('web-months')?.value) || 1);
@@ -3713,23 +4865,36 @@
 
             const calcRemainingEl = document.getElementById('web-calc-remaining');
             const calcMonthlyEl = document.getElementById('web-calc-monthly');
-            if (calcRemainingEl) calcRemainingEl.textContent = `$${remaining.toFixed(2)}`;
-            if (calcMonthlyEl) calcMonthlyEl.textContent = `$${monthlyRate.toFixed(2)} / mo`;
+            if (calcRemainingEl) {
+                calcRemainingEl.textContent = formatPrice(remaining, currency);
+                calcRemainingEl.style.color = remaining > 0 ? '#dc2626' : '#10b981';
+            }
+            if (calcMonthlyEl) {
+                calcMonthlyEl.textContent = `${formatPrice(monthlyRate, currency)} / ${isAr ? 'شهر' : 'mo'}`;
+            }
         }
 
         function openAddWebsiteModal() {
             const isAr = (currentLang === 'ar');
             document.getElementById('web-edit-id').value = '';
             document.getElementById('website-form').reset();
-            document.getElementById('website-modal-title').textContent = isAr ? 'إضافة مشروع موقع عميل جديد' : 'Add New Website Project';
+            document.getElementById('website-modal-title').textContent = isAr ? 'إضافة مشروع موقع إلكتروني' : 'Add New Website Project';
             document.getElementById('btn-save-website-text').textContent = isAr ? 'حفظ مشروع الموقع' : 'Save Website Project';
+
+            const defaultMonths = Number(websitePricingSettings?.defaultInstallmentMonths) || 6;
+            const defaultMaint = Number(websitePricingSettings?.defaultMaintenanceFee) || 0;
+            const initialType = document.getElementById('web-type')?.value || 'ecommerce';
+            const defaultPrice = getConfiguredPriceForType(initialType, 'USD');
+
+            document.getElementById('web-currency').value = 'USD';
+            document.getElementById('web-total-amount').value = defaultPrice > 0 ? defaultPrice : '0';
             document.getElementById('web-payment-type').value = 'installment';
-            document.getElementById('web-months').value = '6';
+            document.getElementById('web-months').value = String(defaultMonths);
             document.getElementById('web-paid-amount').value = '0';
-            document.getElementById('web-maintenance-fee').value = '20';
+            document.getElementById('web-maintenance-fee').value = String(defaultMaint);
             document.getElementById('web-status').value = 'in_dev';
-            document.getElementById('web-maintenance-status').value = 'active';
-            
+            document.getElementById('web-maintenance-status').value = defaultMaint > 0 ? 'active' : 'stopped';
+
             toggleInstallmentFields();
             document.getElementById('website-modal').classList.add('active');
         }
@@ -3746,12 +4911,12 @@
             document.getElementById('web-domain').value = project.domainUrl || '';
             document.getElementById('web-type').value = project.websiteType || 'ecommerce';
             document.getElementById('web-currency').value = project.currency || 'USD';
-            document.getElementById('web-total-amount').value = project.totalAmount || 0;
-            document.getElementById('web-payment-type').value = project.paymentType || 'cash';
-            document.getElementById('web-months').value = project.installmentMonths || 6;
-            document.getElementById('web-paid-amount').value = project.paidAmount || 0;
-            document.getElementById('web-maintenance-fee').value = project.monthlyMaintenanceFee || 0;
-            document.getElementById('web-maintenance-status').value = project.maintenanceStatus || 'active';
+            document.getElementById('web-total-amount').value = Number(project.totalAmount) || 0;
+            document.getElementById('web-payment-type').value = project.paymentType || (Number(project.totalAmount) > 0 ? 'cash' : 'unpriced');
+            document.getElementById('web-months').value = project.installmentMonths || (Number(websitePricingSettings?.defaultInstallmentMonths) || 6);
+            document.getElementById('web-paid-amount').value = Number(project.paidAmount) || 0;
+            document.getElementById('web-maintenance-fee').value = Number(project.monthlyMaintenanceFee) || 0;
+            document.getElementById('web-maintenance-status').value = project.maintenanceStatus || 'stopped';
             document.getElementById('web-status').value = project.status || 'in_dev';
             document.getElementById('web-delivery-date').value = project.deliveryDate || '';
             document.getElementById('web-notes').value = project.notes || '';
@@ -3777,15 +4942,20 @@
             const domainUrl = document.getElementById('web-domain').value.trim();
             const websiteType = document.getElementById('web-type').value;
             const currency = document.getElementById('web-currency').value;
-            const totalAmount = Number(document.getElementById('web-total-amount').value) || 0;
             const paymentType = document.getElementById('web-payment-type').value;
-            const installmentMonths = Number(document.getElementById('web-months').value) || 1;
-            const paidAmount = Number(document.getElementById('web-paid-amount').value) || 0;
+            const totalAmount = paymentType === 'unpriced' ? 0 : (Number(document.getElementById('web-total-amount').value) || 0);
+            const installmentMonths = Math.max(1, Number(document.getElementById('web-months').value) || 1);
+            const paidAmount = paymentType === 'unpriced' ? 0 : (Number(document.getElementById('web-paid-amount').value) || 0);
             const monthlyMaintenanceFee = Number(document.getElementById('web-maintenance-fee').value) || 0;
             const maintenanceStatus = document.getElementById('web-maintenance-status').value;
             const status = document.getElementById('web-status').value;
             const deliveryDate = document.getElementById('web-delivery-date').value;
             const notes = document.getElementById('web-notes').value.trim();
+
+            if (!clientName || !websiteName) {
+                showToast(isAr ? 'يرجى تعبئة اسم العميل واسم الموقع' : 'Please fill in client name and website name', 'warning');
+                return;
+            }
 
             const projectData = {
                 clientName,
@@ -3814,55 +4984,142 @@
                     showToast(isAr ? 'تم تحديث بيانات الموقع بنجاح!' : 'Website project updated successfully!');
                 } else {
                     await DBService.addWebsiteProject(projectData);
-                    showToast(isAr ? 'تمت إضافة مشروع الموقع إلى الأرشيف بنجاح!' : 'Website project added to archive!');
+                    showToast(isAr ? 'تمت إضافة مشروع الموقع بنجاح!' : 'Website project added successfully!');
                 }
                 closeWebsiteModal();
             } catch (err) {
-                console.error("Error saving website project:", err);
-                showToast(isAr ? `خطأ أثناء الحفظ: ${err.message}` : `Save error: ${err.message}`, 'error');
+                handleWebsiteSaveError(err, isAr);
             } finally {
                 if (btnSave) btnSave.disabled = false;
             }
         }
 
+        async function toggleArchiveWebsiteAction(id) {
+            const project = allWebsites.find(w => w.id === id);
+            if (!project) return;
+            const isAr = (currentLang === 'ar');
+            const nextArchived = !Boolean(project.isArchived);
+
+            try {
+                await DBService.toggleArchiveWebsiteProject(id, nextArchived);
+                showToast(
+                    nextArchived
+                        ? (isAr ? 'تمت أرشفة المشروع بنجاح!' : 'Website project archived!')
+                        : (isAr ? 'تمت استعادة المشروع من الأرشيف!' : 'Website project restored!')
+                );
+            } catch (err) {
+                handleWebsiteSaveError(err, isAr);
+            }
+        }
+
         async function deleteWebsiteProjectAction(id) {
             const project = allWebsites.find(w => w.id === id);
-            const name = project ? project.websiteName : 'هذا المشروع';
+            const name = project ? project.websiteName : '';
             const isAr = (currentLang === 'ar');
             const confirmMsg = isAr
-                ? `هل أنت متأكد من حذف موقع "${name}" من الأرشيف؟`
-                : `Are you sure you want to delete website project "${name}" from archive?`;
-            
+                ? `هل أنت متأكد من حذف موقع "${name}" نهائياً؟`
+                : `Are you sure you want to permanently delete website project "${name}"?`;
+
             if (!confirm(confirmMsg)) return;
 
             try {
                 await DBService.deleteWebsiteProject(id);
-                showToast(isAr ? 'تم حذف الموقع من الأرشيف!' : 'Website deleted from archive!');
+                showToast(isAr ? 'تم حذف الموقع بنجاح!' : 'Website deleted!');
             } catch (err) {
-                console.error("Error deleting website:", err);
-                showToast('Failed to delete website', 'error');
+                handleWebsiteSaveError(err, isAr);
             }
         }
 
-        // Quick Payment Modal
+        // Quick Payment & History Modal
+        function populatePaymentModalHeader(project) {
+            const currency = project.currency || 'USD';
+            const total = Number(project.totalAmount || 0);
+            const paid = Number(project.paidAmount || 0);
+            const remaining = Math.max(0, total - paid);
+
+            document.getElementById('pay-target-website-id').value = project.id;
+            document.getElementById('pay-modal-client-name').textContent = project.clientName || '-';
+            document.getElementById('pay-modal-web-name').textContent = project.websiteName || '-';
+            document.getElementById('pay-modal-total').textContent = formatPrice(total, currency);
+            document.getElementById('pay-modal-paid').textContent = formatPrice(paid, currency);
+            document.getElementById('pay-modal-remaining').textContent = formatPrice(remaining, currency);
+            renderWebsitePaymentHistory(project);
+        }
+
+        function renderWebsitePaymentHistory(project) {
+            const container = document.getElementById('pay-modal-history-list');
+            if (!container) return;
+            const isAr = (currentLang === 'ar');
+            const currency = project.currency || 'USD';
+            const payments = Array.isArray(project.payments) ? project.payments : [];
+
+            if (payments.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:14px; color:var(--text-light); font-size:0.84rem;">
+                    ${isAr ? 'لا توجد دفعات مسجلة بعد.' : 'No payments recorded yet.'}
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = payments.map((p, idx) => `
+                <div class="web-payment-history-item">
+                    <div>
+                        <div style="font-weight:700; color:var(--text-dark);">
+                            ${formatPrice(p.amount, currency)}
+                            <span style="font-size:0.75rem; font-weight:600; color:var(--primary-color); background:rgba(37,99,235,0.08); padding:2px 7px; border-radius:10px; margin-inline-start:6px;">
+                                ${escapeHtml(getPaymentCategoryLabel(p.type, isAr))}
+                            </span>
+                        </div>
+                        <div style="font-size:0.78rem; color:var(--text-light); margin-top:2px;">
+                            <i class="fa-regular fa-calendar"></i> ${escapeHtml(p.date || '-')}
+                            ${p.note ? ` • ${escapeHtml(p.note)}` : ''}
+                        </div>
+                    </div>
+                    <button type="button" class="action-btn delete" onclick="deleteWebsitePaymentAction('${project.id}', ${idx})" title="${isAr ? 'حذف الدفعة' : 'Delete Payment'}" style="flex-shrink:0;">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updateSuggestedPaymentAmount() {
+            const id = document.getElementById('pay-target-website-id')?.value;
+            const project = allWebsites.find(w => w.id === id);
+            if (!project) return;
+
+            const type = document.getElementById('pay-type')?.value || 'installment';
+            const remaining = Math.max(0, Number(project.totalAmount || 0) - Number(project.paidAmount || 0));
+            const amountInput = document.getElementById('pay-amount');
+            if (!amountInput) return;
+
+            if (type === 'maintenance') {
+                const maint = Number(project.monthlyMaintenanceFee || 0);
+                amountInput.value = maint > 0 ? maint : '';
+            } else if (type === 'installment') {
+                const monthly = Number(project.monthlyInstallment || 0);
+                const suggested = monthly > 0 ? Math.min(monthly, remaining || monthly) : remaining;
+                amountInput.value = suggested > 0 ? Number(suggested.toFixed(2)) : '';
+            } else {
+                amountInput.value = remaining > 0 ? Number(remaining.toFixed(2)) : '';
+            }
+        }
+
         function openRecordPaymentModal(id) {
             const project = allWebsites.find(w => w.id === id);
             if (!project) return;
 
-            document.getElementById('pay-target-website-id').value = project.id;
-            document.getElementById('pay-modal-client-name').textContent = project.clientName || 'N/A';
-            document.getElementById('pay-modal-web-name').textContent = project.websiteName || 'N/A';
-            document.getElementById('pay-modal-total').textContent = `$${Number(project.totalAmount || 0).toFixed(2)}`;
-            document.getElementById('pay-modal-paid').textContent = `$${Number(project.paidAmount || 0).toFixed(2)}`;
-            
-            const remaining = Math.max(0, (Number(project.totalAmount || 0) - Number(project.paidAmount || 0)));
-            document.getElementById('pay-modal-remaining').textContent = `$${remaining.toFixed(2)}`;
-            
-            const suggestedAmount = project.paymentType === 'installment' ? (project.monthlyInstallment || remaining) : remaining;
-            document.getElementById('pay-amount').value = suggestedAmount > 0 ? suggestedAmount : '';
+            populatePaymentModalHeader(project);
+            const remaining = Math.max(0, Number(project.totalAmount || 0) - Number(project.paidAmount || 0));
+            let defaultPayType = 'installment';
+            if (remaining <= 0 && Number(project.monthlyMaintenanceFee || 0) > 0) {
+                defaultPayType = 'maintenance';
+            } else if (project.paymentType === 'cash') {
+                defaultPayType = 'cash';
+            }
+
+            document.getElementById('pay-type').value = defaultPayType;
             document.getElementById('pay-date').value = new Date().toISOString().slice(0, 10);
             document.getElementById('pay-note').value = '';
-            document.getElementById('pay-type').value = 'installment';
+            updateSuggestedPaymentAmount();
 
             document.getElementById('website-payment-modal').classList.add('active');
         }
@@ -3875,6 +5132,8 @@
             e.preventDefault();
             const isAr = (currentLang === 'ar');
             const id = document.getElementById('pay-target-website-id').value;
+            const project = allWebsites.find(w => w.id === id);
+            const currency = project ? (project.currency || 'USD') : 'USD';
             const amount = Number(document.getElementById('pay-amount').value) || 0;
             const date = document.getElementById('pay-date').value;
             const type = document.getElementById('pay-type').value;
@@ -3889,20 +5148,45 @@
                 date: date || new Date().toISOString().slice(0, 10),
                 amount: amount,
                 type: type,
-                note: note || (type === 'installment' ? 'Installment payment' : 'Maintenance payment')
+                note: note || getPaymentCategoryLabel(type, isAr)
             };
+
+            const btn = document.getElementById('btn-confirm-website-payment');
+            if (btn) btn.disabled = true;
 
             try {
                 await DBService.recordWebsitePayment(id, paymentRecord);
-                showToast(isAr ? `تم تسجيل دفعة بقيمة $${amount.toFixed(2)} بنجاح!` : `Payment of $${amount.toFixed(2)} recorded!`);
+                showToast(
+                    isAr
+                        ? `تم تسجيل دفعة بقيمة ${formatPrice(amount, currency)} بنجاح!`
+                        : `Payment of ${formatPrice(amount, currency)} recorded!`
+                );
                 closeWebsitePaymentModal();
             } catch (err) {
-                console.error("Error recording payment:", err);
-                showToast('Payment recording failed', 'error');
+                handleWebsiteSaveError(err, isAr);
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
-        // Send WhatsApp Statement to Client
+        async function deleteWebsitePaymentAction(id, index) {
+            const isAr = (currentLang === 'ar');
+            if (!confirm(isAr ? 'هل تريد حذف هذه الدفعة وإعادة احتساب الرصيد؟' : 'Delete this payment and recalculate balance?')) {
+                return;
+            }
+            try {
+                await DBService.deleteWebsitePayment(id, index);
+                showToast(isAr ? 'تم حذف الدفعة وتحديث الرصيد!' : 'Payment deleted and balance updated!');
+                setTimeout(() => {
+                    const refreshed = allWebsites.find(w => w.id === id);
+                    if (refreshed) populatePaymentModalHeader(refreshed);
+                }, 100);
+            } catch (err) {
+                handleWebsiteSaveError(err, isAr);
+            }
+        }
+
+        // Send WhatsApp Statement or Request Follow-Up to Client
         function sendWebsiteWhatsAppStatement(id) {
             const project = allWebsites.find(w => w.id === id);
             if (!project) return;
@@ -3914,35 +5198,53 @@
                 return;
             }
 
+            const currency = project.currency || 'USD';
             const total = Number(project.totalAmount || 0);
             const paid = Number(project.paidAmount || 0);
             const remaining = Math.max(0, total - paid);
             const monthly = Number(project.monthlyInstallment || 0);
             const maintenance = Number(project.monthlyMaintenanceFee || 0);
+            const typeLabel = getWebsiteTypeLabel(project.websiteType, isAr);
 
             let msg = '';
-            if (isAr) {
-                msg = `👋 مرحباً ${project.clientName}،\nتحية طيبة من فريق الدعم والبرمجة.\n\n` +
+            if (project.paymentType === 'unpriced' || project.status === 'request') {
+                if (isAr) {
+                    msg = `مرحباً ${project.clientName}،\n` +
+                          `تم استلام طلب تصميم الموقع الخاص بكم بنجاح.\n\n` +
+                          `• *المشروع:* ${project.websiteName}\n` +
+                          `• *نوع الموقع:* ${typeLabel}\n` +
+                          (project.notes ? `• *التفاصيل:* ${project.notes}\n` : '') +
+                          `\nيسعدنا مناقشة التفاصيل وتقديم عرض السعر المناسب (كاش أو تقسيط).`;
+                } else {
+                    msg = `Hello ${project.clientName},\n` +
+                          `We have received your website project request.\n\n` +
+                          `• *Project:* ${project.websiteName}\n` +
+                          `• *Website Type:* ${typeLabel}\n` +
+                          (project.notes ? `• *Details:* ${project.notes}\n` : '') +
+                          `\nWe would be happy to discuss the details and share a tailored quote (Cash or Installments).`;
+                }
+            } else if (isAr) {
+                msg = `مرحباً ${project.clientName}،\nتحية طيبة من فريق البرمجة والدعم.\n\n` +
                       `📋 *كشف حساب وتفاصيل مشروع الموقع:*\n` +
                       `🌐 *الموقع:* ${project.websiteName} ${project.domainUrl ? '(' + project.domainUrl + ')' : ''}\n` +
-                      `💰 *المبلغ الإجمالي للمشروع:* $${total.toFixed(2)}\n` +
+                      `💰 *المبلغ الإجمالي:* ${formatPrice(total, currency)}\n` +
                       `💳 *خطة الدفع:* ${project.paymentType === 'installment' ? `تقسيط (${project.installmentMonths} أشهر)` : 'كاش'}\n` +
-                      `✅ *المبلغ المسدد حتى الآن:* $${paid.toFixed(2)}\n` +
-                      `⏳ *المبلغ المتبقي:* $${remaining.toFixed(2)}\n` +
-                      (project.paymentType === 'installment' && remaining > 0 ? `📅 *قيمة القسط الشهري:* $${monthly.toFixed(2)}\n` : '') +
-                      (maintenance > 0 ? `🛠️ *رسوم الصيانة والدعم الشهري:* $${maintenance.toFixed(2)}/شهرياً\n` : '') +
-                      `\nشكراً لتعاملك معنا! لأي استفسار لا تتردد بالتواصل معنا 🚀`;
+                      `✅ *المدفوع حتى الآن:* ${formatPrice(paid, currency)}\n` +
+                      `⏳ *المتبقي:* ${formatPrice(remaining, currency)}\n` +
+                      (project.paymentType === 'installment' && remaining > 0 ? `📅 *القسط الشهري:* ${formatPrice(monthly, currency)}\n` : '') +
+                      (maintenance > 0 ? `🛠️ *الصيانة الشهرية:* ${formatPrice(maintenance, currency)}/شهرياً\n` : '') +
+                      `\nشكراً لتعاملك معنا!`;
             } else {
-                msg = `👋 Hello ${project.clientName},\nGreetings from our Development & Support Team.\n\n` +
+                msg = `Hello ${project.clientName},\nGreetings from our Development & Support Team.\n\n` +
                       `📋 *Website Project Statement & Balance:*\n` +
                       `🌐 *Website:* ${project.websiteName} ${project.domainUrl ? '(' + project.domainUrl + ')' : ''}\n` +
-                      `💰 *Total Project Value:* $${total.toFixed(2)}\n` +
+                      `💰 *Total Project Value:* ${formatPrice(total, currency)}\n` +
                       `💳 *Payment Plan:* ${project.paymentType === 'installment' ? `Installments (${project.installmentMonths} mos)` : 'Cash'}\n` +
-                      `✅ *Paid so far:* $${paid.toFixed(2)}\n` +
-                      `⏳ *Remaining Balance:* $${remaining.toFixed(2)}\n` +
-                      (project.paymentType === 'installment' && remaining > 0 ? `📅 *Monthly Installment:* $${monthly.toFixed(2)}\n` : '') +
-                      (maintenance > 0 ? `🛠️ *Monthly Maintenance:* $${maintenance.toFixed(2)}/mo\n` : '') +
-                      `\nThank you for choosing us! Feel free to reach out anytime 🚀`;
+                      `✅ *Paid so far:* ${formatPrice(paid, currency)}\n` +
+                      `⏳ *Remaining Balance:* ${formatPrice(remaining, currency)}\n` +
+                      (project.paymentType === 'installment' && remaining > 0 ? `📅 *Monthly Installment:* ${formatPrice(monthly, currency)}\n` : '') +
+                      (maintenance > 0 ? `🛠️ *Monthly Maintenance:* ${formatPrice(maintenance, currency)}/mo\n` : '') +
+                      `\nThank you for choosing us!`;
             }
 
             const cleanDigits = phone.replace('+', '');
@@ -3959,24 +5261,30 @@
             const payFilter = document.getElementById('website-payment-filter')?.value || '';
             const debtFilter = document.getElementById('website-debt-filter')?.value || '';
             const statusFilter = document.getElementById('website-status-filter')?.value || '';
+            const archiveFilter = document.getElementById('website-archive-filter')?.value || 'active';
             const isAr = (currentLang === 'ar');
 
             let filtered = (websites || []).filter(w => {
+                const isArch = Boolean(w.isArchived);
+                if (archiveFilter === 'active' && isArch) return false;
+                if (archiveFilter === 'archived' && !isArch) return false;
+
                 const cName = (w.clientName || '').toLowerCase();
                 const wName = (w.websiteName || '').toLowerCase();
                 const phone = (w.clientPhone || '').toLowerCase();
                 const domain = (w.domainUrl || '').toLowerCase();
-                
-                const matchesSearch = !searchVal || cName.includes(searchVal) || wName.includes(searchVal) || phone.includes(searchVal) || domain.includes(searchVal);
+                const notes = (w.notes || '').toLowerCase();
+
+                const matchesSearch = !searchVal || cName.includes(searchVal) || wName.includes(searchVal) || phone.includes(searchVal) || domain.includes(searchVal) || notes.includes(searchVal);
                 const matchesPay = !payFilter || w.paymentType === payFilter;
-                
+
                 const total = Number(w.totalAmount || 0);
                 const paid = Number(w.paidAmount || 0);
                 const remaining = Math.max(0, total - paid);
-                
+
                 let matchesDebt = true;
-                if (debtFilter === 'paid') matchesDebt = (remaining <= 0);
-                if (debtFilter === 'debt') matchesDebt = (remaining > 0);
+                if (debtFilter === 'paid') matchesDebt = (w.paymentType !== 'unpriced' && remaining <= 0);
+                if (debtFilter === 'debt') matchesDebt = (w.paymentType !== 'unpriced' && remaining > 0);
 
                 const matchesStatus = !statusFilter || w.status === statusFilter;
 
@@ -3986,103 +5294,136 @@
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:35px; color:var(--text-light); font-size:0.95rem;">
                     <i class="fa-solid fa-folder-open fa-2x" style="display:block; margin-bottom:10px; color:#cbd5e1;"></i>
-                    ${isAr ? 'لا توجد مشاريع مواقع مطابقة في الأرشيف.' : 'No website projects found in archive.'}
+                    ${isAr ? 'لا توجد مشاريع أو طلبات مواقع مطابقة.' : 'No matching website projects or requests found.'}
                 </td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(w => {
+                const currency = w.currency || 'USD';
                 const total = Number(w.totalAmount || 0);
                 const paid = Number(w.paidAmount || 0);
                 const remaining = Math.max(0, total - paid);
-                const percentPaid = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 100;
+                const isUnpriced = (w.paymentType === 'unpriced');
+                const percentPaid = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : (isUnpriced ? 0 : 100);
                 const monthly = Number(w.monthlyInstallment || 0);
                 const maintenance = Number(w.monthlyMaintenanceFee || 0);
+                const paymentsCount = Array.isArray(w.payments) ? w.payments.length : 0;
+                const isArch = Boolean(w.isArchived);
 
                 let progressColorClass = 'in-progress';
                 if (percentPaid >= 100) progressColorClass = 'complete';
                 else if (percentPaid < 30) progressColorClass = 'low';
 
                 let statusBadge = `<span class="web-pill in_dev"><i class="fa-solid fa-code"></i> ${isAr ? 'قيد التطوير' : 'In Dev'}</span>`;
+                if (w.status === 'request') statusBadge = `<span class="web-pill request"><i class="fa-solid fa-bolt"></i> ${isAr ? 'طلب جديد' : 'New Request'}</span>`;
                 if (w.status === 'active') statusBadge = `<span class="web-pill active_site"><i class="fa-solid fa-circle-check"></i> ${isAr ? 'نشط ومسلّم' : 'Active'}</span>`;
                 if (w.status === 'completed') statusBadge = `<span class="web-pill completed"><i class="fa-solid fa-flag-checkered"></i> ${isAr ? 'مكتمل وخالص' : 'Completed'}</span>`;
                 if (w.status === 'suspended') statusBadge = `<span class="web-pill suspended"><i class="fa-solid fa-circle-pause"></i> ${isAr ? 'متوقف' : 'Suspended'}</span>`;
 
-                let payPlanBadge = (w.paymentType === 'installment')
-                    ? `<span class="web-pill installment"><i class="fa-solid fa-calendar-days"></i> ${isAr ? `تقسيط (${w.installmentMonths || 6} أشهر)` : `Installment (${w.installmentMonths || 6} mo)`}</span>`
-                    : `<span class="web-pill cash"><i class="fa-solid fa-money-bill"></i> ${isAr ? 'كاش كامل' : 'Cash'}</span>`;
+                let payPlanBadge = `<span class="web-pill cash"><i class="fa-solid fa-money-bill"></i> ${isAr ? 'كاش كامل' : 'Cash'}</span>`;
+                if (w.paymentType === 'installment') {
+                    payPlanBadge = `<span class="web-pill installment"><i class="fa-solid fa-calendar-days"></i> ${isAr ? `تقسيط (${w.installmentMonths || 6} أشهر)` : `Installment (${w.installmentMonths || 6} mo)`}</span>`;
+                } else if (isUnpriced) {
+                    payPlanBadge = `<span class="web-pill unpriced"><i class="fa-solid fa-tag"></i> ${isAr ? 'قيد التسعير' : 'Pending Quote'}</span>`;
+                }
 
-                let domainHtml = w.domainUrl ? `<a href="${w.domainUrl.startsWith('http') ? w.domainUrl : 'https://' + w.domainUrl}" target="_blank" style="color:var(--primary-color); font-size:0.82rem; text-decoration:underline; display:flex; align-items:center; gap:4px; margin-top:3px;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i> ${escapeHtml(w.domainUrl)}</a>` : `<span style="font-size:0.8rem; color:var(--text-light);">${isAr ? 'بدون دومين محدد' : 'No domain'}</span>`;
+                const domainHtml = w.domainUrl
+                    ? `<a href="${w.domainUrl.startsWith('http') ? escapeHtml(w.domainUrl) : 'https://' + escapeHtml(w.domainUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary-color); font-size:0.82rem; text-decoration:underline; display:inline-flex; align-items:center; gap:4px; margin-top:3px;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i> ${escapeHtml(w.domainUrl)}</a>`
+                    : `<span style="font-size:0.78rem; color:var(--text-light);">${escapeHtml(getWebsiteTypeLabel(w.websiteType, isAr))}</span>`;
+
+                const notesSnippet = w.notes
+                    ? `<div style="font-size:0.76rem; color:var(--text-light); margin-top:3px; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(w.notes)}">${escapeHtml(w.notes)}</div>`
+                    : '';
+
+                const progressCellHtml = isUnpriced
+                    ? `<button type="button" onclick="openEditWebsiteModal('${w.id}')" style="background:#f3e8ff; color:#6d28d9; border:1px solid #d8b4fe; border-radius:6px; padding:5px 10px; font-size:0.8rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                           <i class="fa-solid fa-tag"></i> ${isAr ? 'تحديد السعر والخطة' : 'Set Price & Plan'}
+                       </button>`
+                    : `<div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:600; margin-bottom:2px;">
+                           <span style="color:var(--success-color);">${isAr ? 'المدفوع:' : 'Paid:'} ${formatPrice(paid, currency)}</span>
+                           <span style="color:${remaining > 0 ? '#dc2626' : '#10b981'};">${isAr ? 'المتبقي:' : 'Rem:'} ${formatPrice(remaining, currency)}</span>
+                       </div>
+                       <div class="web-progress-container">
+                           <div class="web-progress-bar ${progressColorClass}" style="width: ${percentPaid}%;"></div>
+                       </div>
+                       <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-light); margin-top:4px;">
+                           <span>${percentPaid}% ${isAr ? 'مسدد' : 'paid'}</span>
+                           ${w.paymentType === 'installment' && remaining > 0 ? `<span style="color:var(--primary-color); font-weight:600;">${formatPrice(monthly, currency)}/${isAr ? 'شهر' : 'mo'}</span>` : ''}
+                       </div>`;
+
+                let maintLabel = isAr ? 'متوقفة' : 'None';
+                if (w.maintenanceStatus === 'active') maintLabel = isAr ? 'اشتراك نشط' : 'Active';
+                else if (w.maintenanceStatus === 'free_period') maintLabel = isAr ? 'فترة ضمان مجانية' : 'Free Warranty';
+                else if (w.maintenanceStatus === 'pending') maintLabel = isAr ? 'بانتظار السداد' : 'Pending';
 
                 return `
-                <tr>
+                <tr style="${isArch ? 'opacity:0.7; background:#f8fafc;' : ''}">
                     <!-- Client info -->
                     <td>
                         <div style="font-weight:700; color:var(--text-dark); font-size:0.95rem;">${escapeHtml(w.clientName || '-')}</div>
                         <div style="display:flex; align-items:center; gap:6px; margin-top:4px;">
                             <span style="font-size:0.82rem; color:var(--text-light);"><i class="fa-solid fa-phone" style="font-size:0.75rem;"></i> ${escapeHtml(w.clientPhone || '-')}</span>
-                            ${w.clientPhone ? `<button onclick="sendWebsiteWhatsAppStatement('${w.id}')" title="${isAr ? 'مراسلة العميل وإرسال كشف الحساب' : 'WhatsApp Statement'}" style="background:none; border:none; color:#25D366; cursor:pointer; font-size:0.95rem; padding:0 3px;"><i class="fa-brands fa-whatsapp"></i></button>` : ''}
+                            ${w.clientPhone ? `<button type="button" onclick="sendWebsiteWhatsAppStatement('${w.id}')" title="${isAr ? 'مراسلة العميل عبر واتساب' : 'WhatsApp Client'}" style="background:none; border:none; color:#25D366; cursor:pointer; font-size:0.95rem; padding:0 3px;"><i class="fa-brands fa-whatsapp"></i></button>` : ''}
                         </div>
                     </td>
 
                     <!-- Website info -->
                     <td>
                         <div style="font-weight:700; color:var(--text-dark);">${escapeHtml(w.websiteName || '-')}</div>
-                        ${domainHtml}
+                        <div>${domainHtml}</div>
+                        ${notesSnippet}
                     </td>
 
                     <!-- Payment Plan -->
                     <td>
                         <div>${payPlanBadge}</div>
                         <div style="font-size:0.82rem; color:var(--text-dark); font-weight:700; margin-top:4px;">
-                            ${isAr ? 'المبلغ:' : 'Total:'} $${total.toFixed(2)}
+                            ${isUnpriced ? (isAr ? 'السعر غير محدد' : 'No fixed price') : `${isAr ? 'المبلغ:' : 'Total:'} ${formatPrice(total, currency)}`}
                         </div>
                     </td>
 
                     <!-- Progress & Debt -->
-                    <td style="min-width:180px;">
-                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:600; margin-bottom:2px;">
-                            <span style="color:var(--success-color);">${isAr ? 'المدفوع:' : 'Paid:'} $${paid.toFixed(2)}</span>
-                            <span style="color:${remaining > 0 ? '#dc2626' : '#10b981'};">${isAr ? 'المتبقي:' : 'Rem:'} $${remaining.toFixed(2)}</span>
-                        </div>
-                        <div class="web-progress-container">
-                            <div class="web-progress-bar ${progressColorClass}" style="width: ${percentPaid}%;"></div>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-light); margin-top:4px;">
-                            <span>${percentPaid}% ${isAr ? 'مسدد' : 'paid'}</span>
-                            ${w.paymentType === 'installment' && remaining > 0 ? `<span style="color:var(--primary-color); font-weight:600;">$${monthly.toFixed(2)}/mo</span>` : ''}
-                        </div>
+                    <td style="min-width:185px;">
+                        ${progressCellHtml}
                     </td>
 
                     <!-- Maintenance -->
                     <td>
                         <div class="maintenance-badge ${w.maintenanceStatus === 'active' ? 'active' : ''}">
                             <i class="fa-solid fa-screwdriver-wrench"></i>
-                            <span>$${maintenance.toFixed(2)}/mo</span>
+                            <span>${formatPrice(maintenance, currency)}/${isAr ? 'شهر' : 'mo'}</span>
                         </div>
                         <div style="font-size:0.75rem; color:var(--text-light); margin-top:4px;">
-                            ${w.maintenanceStatus === 'free_period' ? (isAr ? 'فترة ضمان مجانية' : 'Free Warranty') : (w.maintenanceStatus === 'active' ? (isAr ? 'اشتراك نشط' : 'Active') : (isAr ? 'متوقفة' : 'None'))}
+                            ${maintLabel}
                         </div>
                     </td>
 
                     <!-- Status -->
                     <td>
-                        ${statusBadge}
+                        <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">
+                            ${statusBadge}
+                            ${isArch ? `<span class="web-pill archived"><i class="fa-solid fa-box-archive"></i> ${isAr ? 'مؤرشف' : 'Archived'}</span>` : ''}
+                        </div>
                     </td>
 
                     <!-- Actions -->
-                    <td>
-                        <div style="display:flex; gap:6px; align-items:center;">
-                            <button class="action-btn" onclick="openRecordPaymentModal('${w.id}')" title="${isAr ? 'تسجيل دفعة جديدة' : 'Record Payment'}" style="color:var(--success-color); background:rgba(16,185,129,0.1);">
+                    <td style="white-space:nowrap;">
+                        <div style="display:inline-flex; gap:5px; align-items:center; flex-wrap:nowrap;">
+                            <button type="button" class="action-btn" onclick="openRecordPaymentModal('${w.id}')" title="${isAr ? 'تسجيل دفعة وسجل الدفعات' : 'Record Payment & History'}" style="color:var(--success-color); background:rgba(16,185,129,0.1); position:relative;">
                                 <i class="fa-solid fa-circle-plus"></i>
+                                ${paymentsCount > 0 ? `<span style="position:absolute; top:-5px; right:-5px; background:var(--primary-color); color:#fff; font-size:0.65rem; min-width:16px; height:16px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 3px;">${paymentsCount}</span>` : ''}
                             </button>
-                            <button class="action-btn" onclick="sendWebsiteWhatsAppStatement('${w.id}')" title="${isAr ? 'إرسال كشف حساب واتساب' : 'WhatsApp Statement'}" style="color:#25D366; background:rgba(37,211,102,0.1);">
+                            <button type="button" class="action-btn" onclick="sendWebsiteWhatsAppStatement('${w.id}')" title="${isAr ? 'إرسال كشف حساب / متابعة واتساب' : 'WhatsApp Statement / Follow-up'}" style="color:#25D366; background:rgba(37,211,102,0.1);">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </button>
-                            <button class="action-btn edit" onclick="openEditWebsiteModal('${w.id}')" title="${isAr ? 'تعديل بيانات المشروع' : 'Edit Project'}">
+                            <button type="button" class="action-btn edit" onclick="openEditWebsiteModal('${w.id}')" title="${isAr ? 'تعديل / تسعير المشروع' : 'Edit / Price Project'}">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
-                            <button class="action-btn delete" onclick="deleteWebsiteProjectAction('${w.id}')" title="${isAr ? 'حذف من الأرشيف' : 'Delete'}">
+                            <button type="button" class="action-btn" onclick="toggleArchiveWebsiteAction('${w.id}')" title="${isArch ? (isAr ? 'استعادة من الأرشيف' : 'Restore') : (isAr ? 'أرشفة المشروع' : 'Archive')}" style="color:#64748b; background:#f1f5f9;">
+                                <i class="fa-solid ${isArch ? 'fa-box-open' : 'fa-box-archive'}"></i>
+                            </button>
+                            <button type="button" class="action-btn delete" onclick="deleteWebsiteProjectAction('${w.id}')" title="${isAr ? 'حذف نهائي' : 'Delete'}">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
@@ -4094,45 +5435,68 @@
 
         function renderWebsiteStats(websites) {
             if (!document.getElementById('stat-web-total')) return;
-            let totalWebsites = (websites || []).length;
-            let totalContractsValue = 0;
-            let totalPaid = 0;
-            let totalRemaining = 0;
-            let totalMonthlyMaintenance = 0;
+            const isAr = (currentLang === 'ar');
+            const activeSites = (websites || []).filter(w => !w.isArchived);
 
-            (websites || []).forEach(w => {
+            let totalWebsites = activeSites.length;
+            let pendingRequests = 0;
+            let totalContractsUSD = 0, totalContractsLBP = 0;
+            let totalPaidUSD = 0, totalPaidLBP = 0;
+            let totalRemUSD = 0, totalRemLBP = 0;
+            let totalMaintUSD = 0, totalMaintLBP = 0;
+
+            activeSites.forEach(w => {
+                if (w.status === 'request' || w.paymentType === 'unpriced') {
+                    pendingRequests++;
+                }
                 const total = Number(w.totalAmount || 0);
                 const paid = Number(w.paidAmount || 0);
                 const remaining = Math.max(0, total - paid);
                 const maint = Number(w.monthlyMaintenanceFee || 0);
+                const isLBP = (w.currency === 'LBP');
 
-                totalContractsValue += total;
-                totalPaid += paid;
-                totalRemaining += remaining;
-                if (w.maintenanceStatus === 'active') {
-                    totalMonthlyMaintenance += maint;
+                if (isLBP) {
+                    totalContractsLBP += total;
+                    totalPaidLBP += paid;
+                    totalRemLBP += remaining;
+                    if (w.maintenanceStatus === 'active') totalMaintLBP += maint;
+                } else {
+                    totalContractsUSD += total;
+                    totalPaidUSD += paid;
+                    totalRemUSD += remaining;
+                    if (w.maintenanceStatus === 'active') totalMaintUSD += maint;
                 }
             });
 
             const elTotal = document.getElementById('stat-web-total');
+            const elReqSub = document.getElementById('stat-web-requests-sub');
             const elValue = document.getElementById('stat-web-value');
             const elPaid = document.getElementById('stat-web-paid');
             const elRem = document.getElementById('stat-web-remaining');
             const elMaint = document.getElementById('stat-web-maintenance');
 
             if (elTotal) elTotal.textContent = totalWebsites;
-            if (elValue) elValue.textContent = `$${totalContractsValue.toFixed(2)}`;
-            if (elPaid) elPaid.textContent = `$${totalPaid.toFixed(2)}`;
-            if (elRem) elRem.textContent = `$${totalRemaining.toFixed(2)}`;
-            if (elMaint) elMaint.textContent = `$${totalMonthlyMaintenance.toFixed(2)}/mo`;
+            if (elReqSub) {
+                if (pendingRequests > 0) {
+                    elReqSub.style.display = 'block';
+                    elReqSub.textContent = isAr ? `${pendingRequests} طلب بانتظار التسعير` : `${pendingRequests} pending quote`;
+                } else {
+                    elReqSub.style.display = 'none';
+                }
+            }
+            if (elValue) elValue.textContent = formatWebsiteMixedCurrency(totalContractsUSD, totalContractsLBP);
+            if (elPaid) elPaid.textContent = formatWebsiteMixedCurrency(totalPaidUSD, totalPaidLBP);
+            if (elRem) elRem.textContent = formatWebsiteMixedCurrency(totalRemUSD, totalRemLBP);
+            if (elMaint) elMaint.textContent = formatWebsiteMixedCurrency(totalMaintUSD, totalMaintLBP, isAr ? '/شهر' : '/mo');
         }
 
-        // Attach search & filter listeners for websites
+        // Attach search, filter, and modal backdrop listeners for websites
         setTimeout(() => {
             const searchInput = document.getElementById('website-search-input');
             const payFilter = document.getElementById('website-payment-filter');
             const debtFilter = document.getElementById('website-debt-filter');
             const statusFilter = document.getElementById('website-status-filter');
+            const archiveFilter = document.getElementById('website-archive-filter');
 
             const reRender = () => renderWebsites(allWebsites);
 
@@ -4140,6 +5504,22 @@
             if (payFilter) payFilter.addEventListener('change', reRender);
             if (debtFilter) debtFilter.addEventListener('change', reRender);
             if (statusFilter) statusFilter.addEventListener('change', reRender);
+            if (archiveFilter) archiveFilter.addEventListener('change', reRender);
+
+            const modalClosers = [
+                ['website-modal', closeWebsiteModal],
+                ['website-payment-modal', closeWebsitePaymentModal],
+                ['website-quick-request-modal', closeQuickWebsiteRequestModal],
+                ['website-pricing-modal', closeWebsitePricingModal]
+            ];
+            modalClosers.forEach(([id, closeFn]) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('click', (e) => {
+                        if (e.target === el) closeFn();
+                    });
+                }
+            });
         }, 0);
 
         function normalizeGatewayUrl(url) {
@@ -4294,6 +5674,11 @@
                 renderWebsiteStats(allWebsites);
             });
             if (typeof unsubWebsites === 'function') activeDbListeners.push(unsubWebsites);
+
+            const unsubWebsitePricing = DBService.subscribeToWebsitePricing((pricing) => {
+                websitePricingSettings = pricing || websitePricingSettings;
+            });
+            if (typeof unsubWebsitePricing === 'function') activeDbListeners.push(unsubWebsitePricing);
 
             const unsubSuppliers = DBService.subscribeToSuppliers((suppliers) => {
                 allSuppliers = suppliers;
@@ -6488,6 +7873,8 @@
                               orders: [],
                               customers: [],
                               categories: [],
+                              websites: [],
+                              websitesPricing: null,
                               timestamp: new Date().toISOString()
                           };
                           
@@ -6511,11 +7898,27 @@
                               if (catDoc.exists && catDoc.data().list) {
                                   backup.categories = catDoc.data().list;
                               }
+
+                              try {
+                                  const websitesSnap = await db.collection('websites').get();
+                                  websitesSnap.forEach(doc => {
+                                      backup.websites.push({ id: doc.id, ...doc.data() });
+                                  });
+                                  const pricingDoc = await db.collection('settings').doc('websites_pricing').get();
+                                  if (pricingDoc.exists) {
+                                      backup.websitesPricing = pricingDoc.data();
+                                  }
+                              } catch (wErr) {
+                                  backup.websites = allWebsites || [];
+                                  backup.websitesPricing = websitePricingSettings || null;
+                              }
                           } else {
                               backup.products = JSON.parse(localStorage.getItem('mock_products')) || [];
                               backup.orders = JSON.parse(localStorage.getItem('mock_orders')) || [];
                               backup.customers = JSON.parse(localStorage.getItem('mock_customers')) || [];
                               backup.categories = JSON.parse(localStorage.getItem('store_categories')) || [];
+                              backup.websites = JSON.parse(localStorage.getItem('mock_websites')) || [];
+                              backup.websitesPricing = JSON.parse(localStorage.getItem('mock_website_pricing')) || websitePricingSettings;
                           }
                           
                           const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(backup, null, 2));
@@ -6546,7 +7949,7 @@
                       reader.onload = async (evt) => {
                           try {
                               const backup = JSON.parse(evt.target.result);
-                              if (!backup.products && !backup.orders && !backup.customers) {
+                              if (!backup.products && !backup.orders && !backup.customers && !backup.websites) {
                                   showToast('Invalid backup file format.', 'error');
                                   return;
                               }
@@ -6592,11 +7995,26 @@
                                   if (backup.categories && backup.categories.length > 0) {
                                       await db.collection('settings').doc('categories').set({ list: backup.categories });
                                   }
+
+                                  if (backup.websites && backup.websites.length > 0 && DBService._canUseFirestoreWebsites()) {
+                                      for (const w of backup.websites) {
+                                          const docId = w.id;
+                                          const wData = { ...w };
+                                          delete wData.id;
+                                          await db.collection('websites').doc(docId).set(wData);
+                                      }
+                                  }
+
+                                  if (backup.websitesPricing && DBService._canUseFirestoreWebsites()) {
+                                      await db.collection('settings').doc('websites_pricing').set(backup.websitesPricing);
+                                  }
                               } else {
                                   if (backup.products) localStorage.setItem('mock_products', JSON.stringify(backup.products));
                                   if (backup.orders) localStorage.setItem('mock_orders', JSON.stringify(backup.orders));
                                   if (backup.customers) localStorage.setItem('mock_customers', JSON.stringify(backup.customers));
                                   if (backup.categories) localStorage.setItem('store_categories', JSON.stringify(backup.categories));
+                                  if (backup.websites) localStorage.setItem('mock_websites', JSON.stringify(backup.websites));
+                                  if (backup.websitesPricing) localStorage.setItem('mock_website_pricing', JSON.stringify(backup.websitesPricing));
                               }
                               
                               showToast('Database restored successfully!', 'success');
@@ -7694,40 +9112,51 @@
         // dashTranslations hoisted to top
 
         function applyDashLanguage(lang) {
-            currentLang = lang;
-            const t = dashTranslations[lang];
-            document.documentElement.lang = lang;
-            document.documentElement.dir  = lang === 'ar' ? 'rtl' : 'ltr';
+            currentLang = (lang === 'ar' || lang === 'en') ? lang : 'en';
+            const t = dashTranslations[currentLang] || dashTranslations.en;
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir  = currentLang === 'ar' ? 'rtl' : 'ltr';
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (t[key] !== undefined) el.textContent = t[key];
             });
 
+            const activeSidebarItem = document.querySelector('#sidebar-menu li.active');
+            if (activeSidebarItem && tabTitle) {
+                tabTitle.textContent = activeSidebarItem.textContent.trim();
+            }
+
             const langLabel = document.getElementById('lang-label');
-            if (langLabel) langLabel.textContent = lang === 'ar' ? 'English' : 'عربي';
+            if (langLabel) langLabel.textContent = currentLang === 'ar' ? 'English' : 'عربي';
 
             // Logout button label
             const logoutLabel = document.getElementById('logout-label');
-            if (logoutLabel) logoutLabel.textContent = lang === 'ar' ? 'تسجيل الخروج' : 'Logout';
+            if (logoutLabel) logoutLabel.textContent = currentLang === 'ar' ? 'تسجيل الخروج' : 'Logout';
 
             // Login screen texts
             const loginSubtitle = document.getElementById('login-subtitle');
-            if (loginSubtitle) loginSubtitle.textContent = lang === 'ar'
+            if (loginSubtitle) loginSubtitle.textContent = currentLang === 'ar'
                 ? 'لوحة الإدارة — أدخل كلمة المرور للمتابعة'
                 : 'Admin Panel — Enter your password to continue';
             const loginBtn = document.getElementById('login-btn-el');
-            if (loginBtn) loginBtn.textContent = lang === 'ar' ? 'فتح لوحة التحكم' : 'Unlock Dashboard';
+            if (loginBtn) loginBtn.textContent = currentLang === 'ar' ? 'فتح لوحة التحكم' : 'Unlock Dashboard';
             const loginErr = document.getElementById('login-error');
-            if (loginErr) loginErr.textContent = lang === 'ar' ? 'كلمة مرور خاطئة. حاول مجدداً.' : 'Incorrect password. Please try again.';
+            if (loginErr) loginErr.textContent = currentLang === 'ar' ? 'كلمة مرور خاطئة. حاول مجدداً.' : 'Incorrect password. Please try again.';
 
-            // Guest Order search input placeholder
+            // Guest Order & Websites search input placeholders
             const guestSearch = document.getElementById('guest-order-search');
             if (guestSearch) {
-                guestSearch.placeholder = lang === 'ar' ? 'تصفية حسب رقم المعاملة...' : 'Filter by transaction number...';
+                guestSearch.placeholder = currentLang === 'ar' ? 'تصفية حسب رقم المعاملة...' : 'Filter by transaction number...';
+            }
+            const webSearch = document.getElementById('website-search-input');
+            if (webSearch) {
+                webSearch.placeholder = currentLang === 'ar'
+                    ? 'بحث بالعميل، الموقع، الهاتف أو الدومين...'
+                    : 'Search client, website, phone, domain...';
             }
 
-            localStorage.setItem('store_lang', lang);
+            localStorage.setItem('store_lang', currentLang);
             if (typeof updateSupplierFilterOptions === 'function') {
                 updateSupplierFilterOptions();
             }
@@ -7743,12 +9172,19 @@
             if (typeof renderPendingOrders === 'function') {
                 renderPendingOrders();
             }
+            if (typeof renderWebsites === 'function') {
+                renderWebsites(allWebsites);
+            }
+            if (typeof renderWebsiteStats === 'function') {
+                renderWebsiteStats(allWebsites);
+            }
         }
 
         function toggleDashLang() {
-            const systemLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
-            const current = localStorage.getItem('store_lang') || systemLang;
-            applyDashLanguage(current === 'en' ? 'ar' : 'en');
+            const activeLang = (document.documentElement.lang === 'ar' || document.documentElement.lang === 'en')
+                ? document.documentElement.lang
+                : (localStorage.getItem('store_lang') || 'en');
+            applyDashLanguage(activeLang === 'ar' ? 'en' : 'ar');
         }
 
         // ─────────────────────────────────────────────────────────────────────

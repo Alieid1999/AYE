@@ -41,6 +41,21 @@ service cloud.firestore {
                 && request.resource.data.password.size() <= 128));
     }
 
+    function isValidWebsite() {
+      return request.resource.data.keys().hasAll(['clientName', 'websiteName'])
+        && request.resource.data.clientName is string
+        && request.resource.data.clientName.size() > 0
+        && request.resource.data.clientName.size() <= 150
+        && request.resource.data.websiteName is string
+        && request.resource.data.websiteName.size() <= 200
+        && (!('totalAmount' in request.resource.data)
+            || (request.resource.data.totalAmount is number && request.resource.data.totalAmount >= 0))
+        && (!('paidAmount' in request.resource.data)
+            || (request.resource.data.paidAmount is number && request.resource.data.paidAmount >= 0))
+        && (!('monthlyMaintenanceFee' in request.resource.data)
+            || (request.resource.data.monthlyMaintenanceFee is number && request.resource.data.monthlyMaintenanceFee >= 0));
+    }
+
     // ─── Security Helper: Admin Authenticated Session ──────────────────────────
     // Privileged operations (managing products, viewing all orders/customers,
     // managing suppliers, and updating store settings) strictly require an authenticated
@@ -89,11 +104,21 @@ service cloud.firestore {
     }
 
     // ─── Store settings ────────────────────────────────────────────────────────
-    // • read  — storefront needs categories & gateway config for OTP & logo
+    // • read  — storefront needs categories & gateway config for OTP & logo;
+    //           websites_pricing is admin-only
     // • write — only verified admin
     match /settings/{docId} {
-      allow read: if docId in ['categories', 'gateways', 'logo'];
-      allow write: if isAdmin() && docId in ['categories', 'gateways', 'logo'];
+      allow read: if docId in ['categories', 'gateways', 'logo']
+        || (isAdmin() && docId == 'websites_pricing');
+      allow write: if isAdmin() && docId in ['categories', 'gateways', 'logo', 'websites_pricing'];
+    }
+
+    // ─── Client Websites & Installments ────────────────────────────────────────
+    // • read / write — confidential client website contracts & payments, only verified admin
+    match /websites/{websiteId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidWebsite();
+      allow delete: if isAdmin();
     }
 
     // ─── Suppliers ─────────────────────────────────────────────────────────────
